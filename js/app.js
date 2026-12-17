@@ -613,6 +613,7 @@ function renderQuizPage(params) {
   document.title = 'Quizcenter – Chae Akademi Ängelholm';
 
   const initialExt = (params.get('ext') || '').split(',').filter(Boolean);
+  const initialOnlyExt = params.get('onlyExt') === '1';
   const initialGrade = params.get('grade') || (initialExt.length ? '4-gup' : '9-gup');
   const initialMode = params.get('mode') || (initialExt.length ? 'mixed' : 'ko-sv');
 
@@ -625,7 +626,7 @@ function renderQuizPage(params) {
 
       <div id="quiz-container">
         <div class="setup-card">
-          <div class="form-grid">
+          <div class="form-grid" id="quiz-club-fields">
             <div class="form-group">
               <label for="quiz-grade">Välj grad</label>
               <select id="quiz-grade" class="form-select">
@@ -656,7 +657,7 @@ function renderQuizPage(params) {
             </div>
           </div>
 
-          <label class="toggle-row">
+          <label class="toggle-row" id="quiz-cumulative-row">
             <input type="checkbox" id="quiz-cumulative" ${initialExt.length ? 'checked' : ''} />
             <span><strong>Megaquiz:</strong> inkludera även alla tidigare grader upp till vald nivå</span>
           </label>
@@ -667,7 +668,7 @@ function renderQuizPage(params) {
             </div>
             <p style="font-size:0.84rem; color:var(--text-secondary); margin:0 0 10px;">
               Kryssa i de regelverk du vill inkludera i flervalsquizet (rekommenderas från 4 Gup och uppåt).
-              Frågorna balanseras <strong>50 % från klubbens källor</strong> och <strong>50 % från valda externa källor</strong> (25 frågor).
+              Normalt balanseras frågorna <strong>50 % från klubbens källor</strong> och <strong>50 % från valda externa källor</strong> (25 frågor).
             </p>
             <div style="display:flex; flex-wrap:wrap; gap:14px;">
               <label style="display:inline-flex; align-items:center; gap:7px; cursor:pointer; font-size:0.9rem;">
@@ -683,7 +684,14 @@ function renderQuizPage(params) {
                 <span>Kukkiwon teknikreferens</span>
               </label>
             </div>
+
+            <label class="toggle-row" style="margin-top:12px; margin-bottom:0; padding-top:10px; border-top:1px solid var(--border);">
+              <input type="checkbox" id="quiz-external-only" ${initialOnlyExt ? 'checked' : ''} />
+              <span><strong>Ta bort våra glosor:</strong> träna enbart på valda externa källor ovan (t.ex. enbart WT Fight-regler eller Poomsae)</span>
+            </label>
           </div>
+
+          <div id="quiz-setup-error" class="alert-box warn" style="display:none; margin-bottom:14px;"></div>
 
           <button type="button" class="btn btn-primary" id="start-quiz-btn">Starta träning</button>
         </div>
@@ -691,20 +699,65 @@ function renderQuizPage(params) {
     </div>
   `;
 
+  const gradeEl = document.getElementById('quiz-grade');
+  const modeEl = document.getElementById('quiz-mode');
+  const categoryEl = document.getElementById('quiz-category');
+  const cumulativeEl = document.getElementById('quiz-cumulative');
+  const cumulativeRow = document.getElementById('quiz-cumulative-row');
+  const extOnlyEl = document.getElementById('quiz-external-only');
+  const errorEl = document.getElementById('quiz-setup-error');
+
+  function syncExternalOnlyUi() {
+    const onlyExt = !isDemoMode() && Boolean(extOnlyEl?.checked);
+    gradeEl.disabled = onlyExt;
+    categoryEl.disabled = onlyExt;
+    cumulativeEl.disabled = onlyExt;
+    gradeEl.closest('.form-group').style.opacity = onlyExt ? '0.5' : '1';
+    categoryEl.closest('.form-group').style.opacity = onlyExt ? '0.5' : '1';
+    if (cumulativeRow) cumulativeRow.style.opacity = onlyExt ? '0.5' : '1';
+    if (onlyExt && modeEl.value === 'flashcard') {
+      modeEl.value = 'mixed';
+    }
+    if (errorEl) errorEl.style.display = 'none';
+  }
+
+  extOnlyEl?.addEventListener('change', syncExternalOnlyUi);
+  ['kyorugi', 'poomsae', 'kukkiwon'].forEach((t) => {
+    document.getElementById(`quiz-ext-${t}`)?.addEventListener('change', () => {
+      if (errorEl) errorEl.style.display = 'none';
+    });
+  });
+  syncExternalOnlyUi();
+
   document.getElementById('start-quiz-btn').addEventListener('click', () => {
-    const gradeId = document.getElementById('quiz-grade').value;
-    const mode = document.getElementById('quiz-mode').value;
-    const category = document.getElementById('quiz-category').value;
-    const cumulative = document.getElementById('quiz-cumulative').checked;
+    const gradeId = gradeEl.value;
+    const mode = modeEl.value;
+    const category = categoryEl.value;
+    const cumulative = cumulativeEl.checked;
     const externalTopics = isDemoMode()
       ? []
       : ['kyorugi', 'poomsae', 'kukkiwon'].filter(
           (t) => document.getElementById(`quiz-ext-${t}`)?.checked
         );
+    const externalOnly = !isDemoMode() && Boolean(extOnlyEl?.checked);
     const grade = GRADES.find((g) => g.id === gradeId);
 
-    let items = getItemsForGrade(gradeId, { cumulative, category });
-    if (items.length === 0) {
+    if (externalOnly && externalTopics.length === 0) {
+      errorEl.textContent =
+        'Välj minst en extern källa ovan (t.ex. WT Fight-regler eller WT Poomsae-regler) när du valt att ta bort våra glosor.';
+      errorEl.style.display = 'block';
+      return;
+    }
+
+    if (externalOnly && mode === 'flashcard') {
+      errorEl.textContent =
+        'Externa regelverk körs som flervalsfrågor. Byt träningsläge från Gloskort eller avmarkera "Ta bort våra glosor".';
+      errorEl.style.display = 'block';
+      return;
+    }
+
+    let items = externalOnly ? [] : getItemsForGrade(gradeId, { cumulative, category });
+    if (!externalOnly && items.length === 0) {
       items = getItemsForGrade(gradeId, { cumulative: true, category });
     }
 
@@ -714,7 +767,13 @@ function renderQuizPage(params) {
       const startQuizRun = () => {
         const totalLimit = externalTopics.length ? 25 : cumulative ? 25 : items.length;
         const questions = externalTopics.length
-          ? buildMixedQuiz({ items, direction: mode, externalTopics, totalLimit, clubRatio: 50 })
+          ? buildMixedQuiz({
+              items,
+              direction: mode,
+              externalTopics,
+              totalLimit,
+              clubRatio: externalOnly ? 0 : 50
+            })
           : buildQuestions(items, mode, totalLimit);
 
         const extLabels = externalTopics.map((t) =>
@@ -729,17 +788,21 @@ function renderQuizPage(params) {
 
         runQuizSession({
           questions,
-          title: `${grade.code} ${externalTopics.length ? 'Avancerat Quiz' : cumulative ? 'Megaquiz' : 'Quiz'}`,
-          subtitle: externalTopics.length
-            ? `${modeLabel} + ${extLabels.join(', ')}`
-            : modeLabel,
+          title: externalOnly
+            ? `${extLabels.join(' + ')} – Quiz`
+            : `${grade.code} ${externalTopics.length ? 'Avancerat Quiz' : cumulative ? 'Megaquiz' : 'Quiz'}`,
+          subtitle: externalOnly
+            ? `Endast externa källor · ${questions.length} frågor`
+            : externalTopics.length
+              ? `${modeLabel} + ${extLabels.join(', ')}`
+              : modeLabel,
           isExam: false,
           passPercent: 70,
           onRetake: startQuizRun,
           onExit: () =>
             renderQuizPage(
               new URLSearchParams(
-                `grade=${gradeId}&mode=${mode}${externalTopics.length ? `&ext=${externalTopics.join(',')}` : ''}`
+                `grade=${gradeId}&mode=${mode}${externalTopics.length ? `&ext=${externalTopics.join(',')}` : ''}${externalOnly ? '&onlyExt=1' : ''}`
               )
             )
         });

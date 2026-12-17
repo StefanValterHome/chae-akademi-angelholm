@@ -542,7 +542,7 @@ function renderRuleCards(sections, topicKey) {
             Starta ett avancerat quiz med frågor direkt från World Taekwondos tävlingsregler.
           </p>
         </div>
-        <a href="#/quiz?ext=${esc(topicKey)}" class="btn btn-primary btn-sm">Öva på reglerna i Quizcenter →</a>
+        <a href="#/quiz?ext=${esc(topicKey)}&onlyExt=1" class="btn btn-primary btn-sm">Öva på reglerna i Quizcenter →</a>
       </div>
     </div>
   `;
