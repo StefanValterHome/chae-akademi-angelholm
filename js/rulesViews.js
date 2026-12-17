@@ -14,6 +14,7 @@ import {
   describeTechnique
 } from '../data/rules.js';
 import { CLUB_NEWS, CLUB_FACEBOOK_URL, CLUB_SITE_URL } from '../data/news.js';
+import { TAEKWONDO_OATH, RAINBOW_STRIPES, GRADING_INFO, BELT_MEANINGS } from '../data/reference.js';
 import { fetchClubNews, getAuthState } from './auth.js';
 
 function esc(str = '') {
@@ -31,10 +32,11 @@ function esc(str = '') {
 export function renderRulesPage(appEl, params) {
   let activeTab = params?.get('tab') || 'kyorugi';
   if (!['kyorugi', 'poomsae', 'kukkiwon'].includes(activeTab)) activeTab = 'kyorugi';
+  const targetSection = params?.get('section') || '';
 
   document.title = 'Tävlingsregler & Tekniker – Chae Akademi Ängelholm';
 
-  function draw() {
+  function draw(scrollSection = '') {
     appEl.innerHTML = `
       <div class="container">
         <div class="page-header" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:14px;">
@@ -82,15 +84,24 @@ export function renderRulesPage(appEl, params) {
         draw();
       });
     });
+
+    if (scrollSection) {
+      const targetEl = document.getElementById(scrollSection);
+      if (targetEl) {
+        requestAnimationFrame(() => {
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      }
+    }
   }
 
-  draw();
+  draw(targetSection);
 }
 
 function renderMatDiagramCard(topicKey) {
   if (topicKey === 'kyorugi') {
     return `
-      <section class="panel mat-card">
+      <section class="panel mat-card" id="matta-kyorugi">
         <div class="panel-header">
           <div>
             <span class="source-badge source-wt">World Taekwondo · Kyorugi</span>
@@ -251,7 +262,7 @@ function renderMatDiagramCard(topicKey) {
 
   // Poomsae-mattan
   return `
-    <section class="panel mat-card">
+    <section class="panel mat-card" id="matta-poomsae">
       <div class="panel-header">
         <div>
           <span class="source-badge source-wt">World Taekwondo · Poomsae</span>
@@ -386,7 +397,7 @@ function renderMatDiagramCard(topicKey) {
 
 function renderBracesMouthguardCard() {
   return `
-    <section class="panel mat-card">
+    <section class="panel mat-card" id="tandskydd-tandstallning">
       <div class="panel-header">
         <div>
           <span class="source-badge source-wt">Utrustning · WT / STU &amp; Träning</span>
@@ -515,7 +526,7 @@ function renderRuleCards(sections, topicKey) {
       ${sections
         .map(
           (sec) => `
-        <section class="panel">
+        <section class="panel" id="${esc(sec.id)}">
           <div class="panel-header">
             <div>
               <span class="source-badge source-wt">${esc(sec.source)}</span>
@@ -756,9 +767,65 @@ function buildGlobalSearchIndex() {
       sourceType: 'kyorugi',
       sourceLabel: sec.source,
       category: 'Tävlingsregler',
-      href: '#/regler?tab=kyorugi',
+      href: `#/regler?tab=kyorugi&section=${sec.id}`,
       externalUrl: sec.sourceUrl,
       searchText: `${sec.title} ${sec.summary} ${sec.points.join(' ')} kyorugi fight regler wt`.toLowerCase()
+    });
+  }
+
+  // 2b. Kyorugi – Tävlingsmattan
+  index.push({
+    title: 'Tävlingsmattan – Zoner & Positioner (Kyorugi / Fight)',
+    subtitle: '8 × 8 m oktagon tävlingsyta, 1–2 m röd säkerhetszon (12 × 12 m totalt), startlinjer Chong (Blå) och Hong (Röd), domare (Jushim) och coacher.',
+    extra: 'Gränslinje (Boundary Line / Gyeong-gye-seon): Gam-jeom utdelas så snart någon del av foten korsar linjen ut i säkerhetszonen.',
+    sourceType: 'kyorugi',
+    sourceLabel: 'World Taekwondo · Kyorugi',
+    category: 'Tävlingsmatta',
+    href: '#/regler?tab=kyorugi&section=matta-kyorugi',
+    externalUrl: WT_OFFICIAL_URL,
+    searchText: 'tävlingsmattan matta oktagon 8x8 12x12 säkerhetszon alert zone boundary line gränslinje chong hong jushim domare coacher kyorugi fight'.toLowerCase()
+  });
+
+  // 2c. Kyorugi – Tandskydd & tandställning (räls)
+  index.push({
+    title: 'Regler för tandskydd & tandställning (räls)',
+    subtitle: 'Endast vitt eller genomskinligt (transparent) tandskydd. Vid tandställning krävs specialskydd (dubbelt vid räls i båda käkarna) och skriftligt tandläkarintyg på tävling.',
+    extra: 'Gäller enligt WT/STU på tävling samt vid sparring på klubben. Färgade tandskydd är inte tillåtna.',
+    sourceType: 'kyorugi',
+    sourceLabel: 'Utrustning · WT / STU & Träning',
+    category: 'Utrustning',
+    href: '#/regler?tab=kyorugi&section=tandskydd-tandstallning',
+    externalUrl: WT_OFFICIAL_URL,
+    searchText: 'tandskydd tandställning räls godkänt vitt transparent genomskinligt dubbelt tandläkarintyg intyg utrustning kyorugi fight'.toLowerCase()
+  });
+
+  // 2d. Kyorugi – Viktklasser (översikt + samtliga klasser & OS 2032-notering)
+  index.push({
+    title: 'Viktklasser – Kyorugi (Samtliga klasser)',
+    subtitle: 'Senior (8 klasser, OS 4 klasser & 6-klassers test inför OS 2032), Junior (10 klasser), Ungdoms-OS (5 klasser), Kadett (10 klasser), Minior (STU) & Masters.',
+    extra: 'Notering: Nya 6-klassers viktklasser testas främst inför OS 2032 men kan ibland testas redan nu. Invägning mäts med 1 decimal (t.ex. -58 kg = max 58,0 kg).',
+    sourceType: 'kyorugi',
+    sourceLabel: 'World Taekwondo · Artikel 5 & STU',
+    category: 'Viktklasser',
+    href: '#/regler?tab=kyorugi&section=viktklasser',
+    externalUrl: WT_OFFICIAL_URL,
+    searchText: 'viktklasser viktklass invägning senior junior kadett minior masters ungdoms-os olympiska os 2032 brisbane 6 klasser 8 klasser 4 klasser 10 klasser kyorugi fight artikel 5 stu'.toLowerCase()
+  });
+
+  for (const cat of KYORUGI_WEIGHT_CLASSES) {
+    const weightsText = cat.shared
+      ? `${cat.sharedLabel || 'Alla'}: ${cat.shared.join(', ')}`
+      : `Herrar: ${cat.men.join(', ')} · Damer: ${cat.women.join(', ')}`;
+    index.push({
+      title: `Viktklasser: ${cat.title}`,
+      subtitle: cat.age,
+      extra: `${weightsText}${cat.note ? ` · ${cat.note}` : ''}`,
+      sourceType: 'kyorugi',
+      sourceLabel: `Viktklasser · ${cat.badge}`,
+      category: 'Viktklasser',
+      href: '#/regler?tab=kyorugi&section=viktklasser',
+      externalUrl: WT_OFFICIAL_URL,
+      searchText: `viktklasser viktklass ${cat.title} ${cat.age} ${cat.badge} ${weightsText} ${cat.note || ''} invägning kyorugi fight`.toLowerCase()
     });
   }
 
@@ -771,11 +838,24 @@ function buildGlobalSearchIndex() {
       sourceType: 'poomsae',
       sourceLabel: sec.source,
       category: 'Tävlingsregler',
-      href: '#/regler?tab=poomsae',
+      href: `#/regler?tab=poomsae&section=${sec.id}`,
       externalUrl: sec.sourceUrl,
       searchText: `${sec.title} ${sec.summary} ${sec.points.join(' ')} poomsae mönster regler wt`.toLowerCase()
     });
   }
+
+  // 3b. Poomsae – Tävlingsmattan
+  index.push({
+    title: 'Tävlingsmattan – Zoner & Positioner (Poomsae)',
+    subtitle: '10 × 10 m kvadratisk tävlingsyta med 1–2 m säkerhetszon (12 × 12 m totalt), start-/slutpunkt (Joonbi) och 5 eller 7 domare.',
+    extra: 'Utanför gränslinjen (Boundary Line) ger stort avdrag (−0,3). Avslutning inom ±1 fotlängd från startpunkten.',
+    sourceType: 'poomsae',
+    sourceLabel: 'World Taekwondo · Poomsae',
+    category: 'Tävlingsmatta',
+    href: '#/regler?tab=poomsae&section=matta-poomsae',
+    externalUrl: WT_OFFICIAL_URL,
+    searchText: 'tävlingsmattan matta poomsae mönster 10x10 12x12 säkerhetszon gränslinje boundary line joonbi startpunkt domarbord avdrag 0,3'.toLowerCase()
+  });
 
   // 4. Kukkiwon Teknikreferenser
   for (const tech of KUKKIWON_TECHNIQUES) {
@@ -789,6 +869,64 @@ function buildGlobalSearchIndex() {
       href: '#/regler?tab=kukkiwon',
       externalUrl: tech.sourceUrl,
       searchText: `${tech.ko} ${tech.sv} ${tech.description} ${tech.examples.join(' ')} kukkiwon`.toLowerCase()
+    });
+  }
+
+  // 5. Referenssidan (Taekwondons ed, Bältenas betydelse, Regnbågsbälten, Graderingsinfo)
+  index.push({
+    title: 'Taekwondons ed (Taekwondo Oath)',
+    subtitle: TAEKWONDO_OATH.join(' · '),
+    extra: 'Klubbens grundläggande värderingar och förhållningssätt.',
+    sourceType: 'booklet',
+    sourceLabel: 'Referens & Klubbinfo',
+    category: 'Referens',
+    href: '#/referens',
+    externalUrl: null,
+    searchText: `taekwondons ed oath värderingar respekt ${TAEKWONDO_OATH.join(' ')}`.toLowerCase()
+  });
+
+  for (const belt of BELT_MEANINGS) {
+    index.push({
+      title: `Bältets betydelse: ${belt.colorName} (${belt.keyword})`,
+      subtitle: belt.description,
+      extra: '',
+      sourceType: 'booklet',
+      sourceLabel: 'Referens · Bältenas betydelse',
+      category: 'Referens',
+      href: '#/referens',
+      externalUrl: null,
+      searchText: `bälte bälten betydelse ${belt.colorName} ${belt.keyword} ${belt.description} referens`.toLowerCase()
+    });
+  }
+
+  if (Array.isArray(RAINBOW_STRIPES) && RAINBOW_STRIPES.length) {
+    const stripesText = RAINBOW_STRIPES.map((r) => `${r.name}: ${r.label}`).join(' · ');
+    index.push({
+      title: 'Regnbågsbälten & streck (Barngrupper)',
+      subtitle: stripesText,
+      extra: '',
+      sourceType: 'booklet',
+      sourceLabel: 'Referens · Barngrupper',
+      category: 'Referens',
+      href: '#/referens',
+      externalUrl: null,
+      searchText: `regnbågsbälten regnbågsbälte streck barn ${stripesText}`.toLowerCase()
+    });
+  }
+
+  if (GRADING_INFO) {
+    const stepsText = Array.isArray(GRADING_INFO.scheduleSteps) ? GRADING_INFO.scheduleSteps.join(' · ') : '';
+    const gradingText = JSON.stringify(GRADING_INFO);
+    index.push({
+      title: 'Graderingsinformation & regler (Chae Taekwondo Ängelholm)',
+      subtitle: GRADING_INFO.intro || 'Information om gradering, krav, klädsel och anmälan.',
+      extra: stepsText,
+      sourceType: 'booklet',
+      sourceLabel: 'Referens · Gradering',
+      category: 'Referens',
+      href: '#/referens',
+      externalUrl: null,
+      searchText: `gradering graderingsinfo graderingsregler krav anmälan dobok ${gradingText}`.toLowerCase()
     });
   }
 
@@ -810,7 +948,7 @@ export function renderSearchPage(appEl, params) {
         <h1>Sök i hela Akademin</h1>
         <p>
           Sök samtidigt i <strong>Graderingshäfte v4.02</strong>, <strong>Svartbälteskrav (1–3 Dan)</strong>,
-          <strong>WT:s tävlingsregler (Kyorugi &amp; Poomsae)</strong> och <strong>Kukkiwons teknikreferenser</strong>.
+          <strong>WT:s tävlingsregler (Kyorugi, Poomsae &amp; viktklasser)</strong>, <strong>Referenser</strong> och <strong>Kukkiwons teknikreferenser</strong>.
           Varje träff visar tydligt vilken källa den kommer ifrån.
         </p>
       </div>
@@ -822,7 +960,7 @@ export function renderSearchPage(appEl, params) {
             id="global-search-input"
             class="form-input"
             value="${esc(initialQ)}"
-            placeholder="Sök t.ex. Gam-jeom, Ap chagi, 0,3, Koryo, Nakbeop, 15 poäng…"
+            placeholder="Sök t.ex. viktklasser, tandställning, OS 2032, Gam-jeom, Ap chagi, Koryo…"
             aria-label="Sök i hela akademin"
             autofocus
           />
