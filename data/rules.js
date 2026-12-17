@@ -700,7 +700,7 @@ export const EXTERNAL_QUIZ_BANK = [
     ]
   },
   {
-    id: 'ext-k25',
+    id: 'ext-k27',
     topic: 'kyorugi',
     source: 'Tävlingsregler · Kyorugi (WT)',
     prompt: 'Vad krävs enligt WT:s tävlingsregler om en tävlande i Kyorugi har tandställning?',
@@ -710,6 +710,110 @@ export const EXTERNAL_QUIZ_BANK = [
       'Inget tandskydd behövs om man har tandställning',
       'Valfritt färgat standardtandskydd utan intyg',
       'Tävlande med tandställning får alltid tävla utan hjälm'
+    ]
+  },
+  {
+    id: 'ext-k28',
+    topic: 'kyorugi',
+    source: 'Tävlingsregler · Kyorugi (WT)',
+    prompt: 'Enligt WT:s nya tilläggsregler (nov 2026) för oavgjord rond: vad avgör i andra hand om båda har lika många poäng från roterande/snurrande sparkar?',
+    answer: 'Den tävlande som först gjorde poäng via PSS (exklusive poäng från Gam-jeom)',
+    options: [
+      'Den tävlande som först gjorde poäng via PSS (exklusive poäng från Gam-jeom)',
+      'Den tävlande som fick flest poäng från Gam-jeom',
+      'Den tävlande som gjorde sista poängen i ronden',
+      'Lottdragning vid domarbordet'
+    ]
+  },
+  {
+    id: 'ext-k29',
+    topic: 'kyorugi',
+    source: 'Tävlingsregler · Kyorugi (WT)',
+    prompt: 'Enligt WT:s nya tilläggsregler (nov 2026) för oavgjord rond: vad avgör om inga poäng registrerats via PSS?',
+    answer: 'Flest registrerade icke-poänggivande träffar på PSS, och vid lika antal den som registrerade träff först',
+    options: [
+      'Flest registrerade icke-poänggivande träffar på PSS, och vid lika antal den som registrerade träff först',
+      'Ronden spelas alltid om från början',
+      'Båda tävlande tilldelas rondvinst',
+      'Den som har lägst invägningsvikt vinner'
+    ]
+  },
+  {
+    id: 'ext-k30',
+    topic: 'kyorugi',
+    source: 'Tävlingsregler · Kyorugi (WT)',
+    prompt: 'Hur många ordinarie viktklasser per kön finns det på Senior-VM och SM i Kyorugi?',
+    answer: '8 viktklasser vardera (Herr: -54 till +87 kg · Dam: -46 till +73 kg)',
+    options: [
+      '8 viktklasser vardera (Herr: -54 till +87 kg · Dam: -46 till +73 kg)',
+      '4 viktklasser vardera',
+      '10 viktklasser vardera',
+      '12 viktklasser vardera'
+    ]
+  },
+  {
+    id: 'ext-k31',
+    topic: 'kyorugi',
+    source: 'Tävlingsregler · Kyorugi (WT)',
+    prompt: 'Hur många olympiska viktklasser per kön tävlar man i för Seniorer (bl.a. OS 2024 & LA 2028)?',
+    answer: '4 viktklasser vardera (Herr: -58, -68, -80, +80 kg · Dam: -49, -57, -67, +67 kg)',
+    options: [
+      '4 viktklasser vardera (Herr: -58, -68, -80, +80 kg · Dam: -49, -57, -67, +67 kg)',
+      '8 viktklasser vardera',
+      '6 viktklasser vardera',
+      '2 viktklasser vardera'
+    ]
+  },
+  {
+    id: 'ext-k32',
+    topic: 'kyorugi',
+    source: 'Tävlingsregler · Kyorugi (WT)',
+    prompt: 'Vilken ny viktklassindelning för Seniorer testar World Taekwondo främst inför OS 2032 (som ibland testas redan nu)?',
+    answer: '6 viktklasser per kön (Herr: -54 till +82 kg · Dam: -46 till +70 kg)',
+    options: [
+      '6 viktklasser per kön (Herr: -54 till +82 kg · Dam: -46 till +70 kg)',
+      '3 viktklasser per kön (Lätt, Mellan, Tung)',
+      '10 viktklasser per kön upp till +100 kg',
+      'Inga viktklasser – endast längdklasser för Seniorer'
+    ]
+  },
+  {
+    id: 'ext-k33',
+    topic: 'kyorugi',
+    source: 'Tävlingsregler · Kyorugi (WT)',
+    prompt: 'Hur många viktklasser per kön finns det i både Junior- och Kadettklasserna enligt WT?',
+    answer: '10 viktklasser vardera',
+    options: [
+      '10 viktklasser vardera',
+      '4 viktklasser vardera',
+      '6 viktklasser vardera',
+      '8 viktklasser vardera'
+    ]
+  },
+  {
+    id: 'ext-k34',
+    topic: 'kyorugi',
+    source: 'Tävlingsregler · Kyorugi (WT)',
+    prompt: 'En tävlande är anmäld i viktklassen -58 kg. Vilken högsta vikt godkänns vid invägning enligt WT Artikel 5?',
+    answer: '58,0 kg (58,1 kg räknas som övervikt)',
+    options: [
+      '58,0 kg (58,1 kg räknas som övervikt)',
+      '58,5 kg (halvt kilos marginal)',
+      '58,9 kg (så länge heltalet är 58)',
+      '57,9 kg (man får aldrig väga exakt 58,0 kg)'
+    ]
+  },
+  {
+    id: 'ext-k35',
+    topic: 'kyorugi',
+    source: 'Tävlingsregler · Kyorugi (WT)',
+    prompt: 'Hur avgörs vilken åldersklass (Minior, Kadett, Junior, Senior) en tävlande tillhör?',
+    answer: 'Efter den ålder man uppnår under kalenderåret (1 jan – 31 dec) då tävlingen hålls',
+    options: [
+      'Efter den ålder man uppnår under kalenderåret (1 jan – 31 dec) då tävlingen hålls',
+      'Efter exakt ålder på själva tävlingsdagen',
+      'Efter hur många år man tränat Taekwondo',
+      'Efter vilken bältesgrad (Gup/Dan) man har'
     ]
   },
 

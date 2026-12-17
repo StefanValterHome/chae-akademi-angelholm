@@ -887,7 +887,7 @@ export async function renderInstructorPage(appEl) {
               <div class="checkbox-row-list">
                 <label class="toggle-row">
                   <input type="checkbox" name="include_kyorugi" ${initKyorugi ? 'checked' : ''} />
-                  <span><strong>Tävlingsregler – Kyorugi (Fight / WT)</strong> (25 frågor i potten)</span>
+                  <span><strong>Tävlingsregler – Kyorugi (Fight / WT)</strong> (35 frågor i potten)</span>
                 </label>
                 <label class="toggle-row">
                   <input type="checkbox" name="include_poomsae" ${initPoomsae ? 'checked' : ''} />
@@ -1081,7 +1081,7 @@ export async function renderInstructorPage(appEl) {
                       <div class="checkbox-row-list">
                         <label class="toggle-row">
                           <input type="checkbox" name="include_kyorugi" ${cfg.include_kyorugi ? 'checked' : ''} />
-                          <span><strong>Tävlingsregler – Kyorugi (Fight / WT)</strong> (25 frågor i potten)</span>
+                          <span><strong>Tävlingsregler – Kyorugi (Fight / WT)</strong> (35 frågor i potten)</span>
                         </label>
                         <label class="toggle-row">
                           <input type="checkbox" name="include_poomsae" ${cfg.include_poomsae ? 'checked' : ''} />
