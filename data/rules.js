@@ -37,7 +37,8 @@ export const KYORUGI_RULES = [
       'Normal rondtid: 2 minuter med 1 minuts vila (kan vara kortare för barn, kadetter och juniorer).',
       'Poängskillnad (Point Gap – 2026): En rond avslutas direkt om en tävlande leder med 15 poäng (höjt från tidigare 12 poäng).',
       '5 Gam-jeom i samma rond innebär omedelbar rondförlust.',
-      'Lika poäng i en rond avgörs genom Superiority: 1) flest poäng från roterande tekniker, 2) flest poäng från högre värderade tekniker (huvud → bål → slag), 3) flest poäng från Gam-jeom, 4) flest registrerade träffar på PSS, 5) domarbeslut (Woo-se-girok).'
+      'Lika poäng i en rond avgörs genom Superiority: 1) flest poäng från roterande tekniker, 2) flest poäng från högre värderade tekniker (huvud → bål → slag), 3) flest poäng från Gam-jeom, 4) flest registrerade träffar på PSS, 5) domarbeslut (Woo-se-girok).',
+      'Tillägg – Nya regler som kan användas vid oavgjord rond (WT nov 2026): 1) flest poäng från roterande/snurrande sparkar, 2) den tävlande som gjorde första poängen via PSS (exklusive poäng från Gam-jeom), 3) flest registrerade träffar (non-scoring hits) på PSS (om inga PSS-poäng gjorts), 4) den som registrerade första träffen på PSS, 5) domarbeslut (Superiority / Woo-se-girok).'
     ]
   },
   {
@@ -83,6 +84,76 @@ export const KYORUGI_RULES = [
       'Instant Video Replay (IVR – 2026): Coachen kan INTE längre begära IVR för t.ex. en oregistrerad huvudspark. Endast huvuddomaren kan begära IVR för en hård huvudspark som inte registrerades (efter räkning). Coachens vanliga kvotkort gäller i stället bl.a. tekniska poäng (snurrbonus), slagidentifiering och utvalda Gam-jeom-fall.',
       'Grönt kort (Technical Card – gäller inte på alla tävlingar): Infört för att begära granskning av tekniska fel såsom tidsfel, spökpoäng (phantom points), fel på poängtavlan eller PSS-test när som helst. På tävlingar med WT:s senaste 2026-protokoll använder huvuddomaren sitt eget gröna kort vid begäran; avslås begäran utdelas Gam-jeom för misconduct.'
     ]
+  }
+];
+
+export const KYORUGI_WEIGHT_CLASSES = [
+  {
+    id: 'senior-world',
+    title: 'Senior – 8 viktklasser (VM / SM / mästerskap)',
+    age: '17+ år (WT) · 16+ år nationellt (STU)',
+    badge: 'WT Artikel 5.1.1',
+    men: ['-54 kg', '-58 kg', '-63 kg', '-68 kg', '-74 kg', '-80 kg', '-87 kg', '+87 kg'],
+    women: ['-46 kg', '-49 kg', '-53 kg', '-57 kg', '-62 kg', '-67 kg', '-73 kg', '+73 kg']
+  },
+  {
+    id: 'senior-olympic',
+    title: 'Senior – Olympiska viktklasser (4 klasser)',
+    age: 'OS (bl.a. Paris 2024 & Los Angeles 2028) samt Grand Prix / Grand Slam',
+    badge: 'WT Artikel 5.2',
+    men: ['-58 kg', '-68 kg', '-80 kg', '+80 kg'],
+    women: ['-49 kg', '-57 kg', '-67 kg', '+67 kg']
+  },
+  {
+    id: 'senior-6class-2032',
+    title: 'Senior – 6 viktklasser (Test inför OS 2032)',
+    age: 'Testas främst inför OS 2032 (Brisbane), men förekommer ibland på tävlingar redan nu',
+    badge: 'Test · OS 2032 (WT Art. 5.1.2)',
+    highlight: true,
+    men: ['-54 kg', '-60 kg', '-67 kg', '-74 kg', '-82 kg', '+82 kg'],
+    women: ['-46 kg', '-51 kg', '-57 kg', '-63 kg', '-70 kg', '+70 kg']
+  },
+  {
+    id: 'junior',
+    title: 'Junior – 10 viktklasser',
+    age: '15–17 år (WT) · 14–17 år nationellt (STU)',
+    badge: 'WT Artikel 5.3',
+    men: ['-45 kg', '-48 kg', '-51 kg', '-55 kg', '-59 kg', '-63 kg', '-68 kg', '-73 kg', '-78 kg', '+78 kg'],
+    women: ['-42 kg', '-44 kg', '-46 kg', '-49 kg', '-52 kg', '-55 kg', '-59 kg', '-63 kg', '-68 kg', '+68 kg']
+  },
+  {
+    id: 'youth-olympic',
+    title: 'Ungdoms-OS (Youth Olympic Games) – 5 viktklasser',
+    age: 'Junior / Youth Olympic Games',
+    badge: 'WT Artikel 5.4',
+    men: ['-48 kg', '-55 kg', '-63 kg', '-73 kg', '+73 kg'],
+    women: ['-44 kg', '-49 kg', '-55 kg', '-63 kg', '+63 kg']
+  },
+  {
+    id: 'cadet',
+    title: 'Kadett – 10 viktklasser',
+    age: '12–14 år (året man fyller 12–14)',
+    badge: 'WT Artikel 5.5',
+    note: 'På vissa internationella WT-mästerskap används även längdklasser med min- och maxvikt (WT Artikel 5.5.1).',
+    men: ['-33 kg', '-37 kg', '-41 kg', '-45 kg', '-49 kg', '-53 kg', '-57 kg', '-61 kg', '-65 kg', '+65 kg'],
+    women: ['-29 kg', '-33 kg', '-37 kg', '-41 kg', '-44 kg', '-47 kg', '-51 kg', '-55 kg', '-59 kg', '+59 kg']
+  },
+  {
+    id: 'minior',
+    title: 'Minior – Nationella viktklasser (Sverige / STU)',
+    age: '7–11 år (året man fyller 7–11)',
+    badge: 'STU · Nationellt',
+    note: 'Pojkar och flickor använder samma viktgränser. Vissa nationella tävlingar kan justera enstaka gränser i mellanskiktet (t.ex. -38 / -42 / -46 kg) – kontrollera alltid tävlingens inbjudan.',
+    sharedLabel: 'Pojke / Flicka',
+    shared: ['-26 kg', '-28 kg', '-30 kg', '-32 kg', '-34 kg', '-37 kg', '-40 kg', '-43 kg', '-46 kg', '-50 kg', '-54 kg', '-57 kg', '+57 kg']
+  },
+  {
+    id: 'masters',
+    title: 'Masters – 4 viktklasser',
+    age: '30+ år (nationella & Open-tävlingar)',
+    badge: 'Nationellt / Open',
+    men: ['-58 kg', '-68 kg', '-80 kg', '+80 kg'],
+    women: ['-49 kg', '-57 kg', '-67 kg', '+67 kg']
   }
 ];
 

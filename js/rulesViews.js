@@ -8,6 +8,7 @@ import {
   WT_OFFICIAL_URL,
   KUKKIWON_BOARD_URL,
   KYORUGI_RULES,
+  KYORUGI_WEIGHT_CLASSES,
   POOMSAE_RULES,
   KUKKIWON_TECHNIQUES,
   describeTechnique
@@ -429,6 +430,84 @@ function renderBracesMouthguardCard() {
   `;
 }
 
+function renderWeightClassesCard() {
+  const pillStyle =
+    'display:inline-block; padding:3px 9px; border-radius:999px; font-size:0.82rem; font-weight:600; background:var(--bg-subtle); border:1px solid var(--border); color:var(--text-primary);';
+
+  const renderPills = (list) =>
+    `<div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:4px;">${list
+      .map((w) => `<span style="${pillStyle}">${esc(w)}</span>`)
+      .join('')}</div>`;
+
+  return `
+    <section class="panel" id="viktklasser">
+      <div class="panel-header">
+        <div>
+          <span class="source-badge source-wt">World Taekwondo · Artikel 5 &amp; STU</span>
+          <h2 style="margin-top:6px;">Viktklasser – Kyorugi (Samtliga klasser)</h2>
+        </div>
+        <a href="${WT_OFFICIAL_URL}" target="_blank" rel="noopener noreferrer" style="font-size:0.84rem; color:var(--accent-blue); font-weight:600;">
+          Officiell WT-källa ↗
+        </a>
+      </div>
+
+      <div class="alert-box info" style="margin-bottom:16px;">
+        <strong>Notering – Nya viktklasser (OS 2032):</strong> World Taekwondo testar nya viktklasser (6-klassers indelning) främst inför <strong>OS 2032</strong>, men dessa kan ibland testas och användas på tävlingar redan nu. Kontrollera alltid respektive tävlings inbjudan.
+      </div>
+
+      <div style="display:grid; gap:14px;">
+        ${KYORUGI_WEIGHT_CLASSES.map(
+          (cat) => `
+          <div style="padding:14px 16px; border-radius:var(--radius-md); border:1px solid ${
+            cat.highlight ? 'var(--accent-blue)' : 'var(--border)'
+          }; background:${cat.highlight ? 'var(--bg-canvas)' : 'transparent'};">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:8px;">
+              <div>
+                <h3 style="margin:0; font-family:var(--font-display); font-size:1.02rem;">${esc(cat.title)}</h3>
+                <div style="font-size:0.84rem; color:var(--text-secondary); margin-top:2px;">${esc(cat.age)}</div>
+              </div>
+              <span class="source-badge ${cat.highlight ? 'source-kukkiwon' : 'source-wt'}">${esc(cat.badge)}</span>
+            </div>
+
+            ${
+              cat.shared
+                ? `
+              <div style="margin-top:6px;">
+                <strong style="font-size:0.86rem; color:var(--text-secondary);">${esc(cat.sharedLabel || 'Alla')}:</strong>
+                ${renderPills(cat.shared)}
+              </div>
+            `
+                : `
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:12px; margin-top:6px;">
+                <div>
+                  <strong style="font-size:0.86rem; color:var(--text-secondary);">Herrar / Pojkar:</strong>
+                  ${renderPills(cat.men)}
+                </div>
+                <div>
+                  <strong style="font-size:0.86rem; color:var(--text-secondary);">Damer / Flickor:</strong>
+                  ${renderPills(cat.women)}
+                </div>
+              </div>
+            `
+            }
+
+            ${
+              cat.note
+                ? `<p style="margin:10px 0 0; font-size:0.83rem; color:var(--text-muted);">${esc(cat.note)}</p>`
+                : ''
+            }
+          </div>
+        `
+        ).join('')}
+      </div>
+
+      <p style="margin:14px 0 0; font-size:0.84rem; color:var(--text-muted);">
+        <strong>Invägning (WT Artikel 5):</strong> Viktgränsen mäts med en decimal. Exempelvis innebär <code>-58 kg</code> upp till <code>58,0 kg</code> (<code>58,1 kg</code> ger diskvalificering). Ålderskategorier räknas efter den ålder man uppnår under kalenderåret tävlingen hålls.
+      </p>
+    </section>
+  `;
+}
+
 function renderRuleCards(sections, topicKey) {
   return `
     <div class="detail-grid" style="margin-top:0;">
@@ -455,6 +534,7 @@ function renderRuleCards(sections, topicKey) {
         )
         .join('')}
       ${topicKey === 'kyorugi' ? renderBracesMouthguardCard() : ''}
+      ${topicKey === 'kyorugi' ? renderWeightClassesCard() : ''}
       <div class="panel" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; background:var(--bg-canvas);">
         <div>
           <strong>Redo att testa dina kunskaper på ${topicKey === 'kyorugi' ? 'Fight-reglerna' : 'Poomsae-reglerna'}?</strong>
