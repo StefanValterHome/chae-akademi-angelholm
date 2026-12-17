@@ -77,7 +77,8 @@ export const KYORUGI_RULES = [
     sourceUrl: WT_OFFICIAL_URL,
     summary: 'Elektroniskt poängsystem (PSS), uppdaterade 2026-regler för Video Replay (IVR) och det nya gröna tekniska kortet.',
     points: [
-      'Obligatorisk utrustning: WT-godkänd Dobok, elektronisk väst (Hogu) i blått (Chung) eller rött (Hong), hjälm, tandskydd, suspensoar, handskar, underarms- och benskydd samt sensorsockor.',
+      'Obligatorisk utrustning: WT-godkänd Dobok, elektronisk väst (Hogu) i blått (Chung) eller rött (Hong), hjälm, tandskydd (endast vitt eller genomskinligt/transparent), suspensoar, handskar, underarms- och benskydd samt sensorsockor.',
+      'Tandställning (räls): Tävlande med tandställning måste använda ett specialanpassat, vitt eller genomskinligt tandskydd för tandställning som skyddar både över- och underkäken (om tandställning finns i båda) enligt tandläkares rekommendation. Ett skriftligt intyg från tandläkare som bekräftar att tandskyddet är säkert att tävla med måste kunna visas upp vid utrustningskontrollen – annars tillåts inte start.',
       'PSS registrerar träffar mot bål och huvud när krafttröskeln uppnås; hörndomare/teknisk domare validerar slag och snurrbonus.',
       'Instant Video Replay (IVR – 2026): Coachen kan INTE längre begära IVR för t.ex. en oregistrerad huvudspark. Endast huvuddomaren kan begära IVR för en hård huvudspark som inte registrerades (efter räkning). Coachens vanliga kvotkort gäller i stället bl.a. tekniska poäng (snurrbonus), slagidentifiering och utvalda Gam-jeom-fall.',
       'Grönt kort (Technical Card – gäller inte på alla tävlingar): Infört för att begära granskning av tekniska fel såsom tidsfel, spökpoäng (phantom points), fel på poängtavlan eller PSS-test när som helst. På tävlingar med WT:s senaste 2026-protokoll använder huvuddomaren sitt eget gröna kort vid begäran; avslås begäran utdelas Gam-jeom för misconduct.'
@@ -625,6 +626,19 @@ export const EXTERNAL_QUIZ_BANK = [
       'Tävlanden får 1 försvars-poäng',
       'Ronden pausas automatiskt',
       'Det är alltid helt tillåtet i WT-regler'
+    ]
+  },
+  {
+    id: 'ext-k25',
+    topic: 'kyorugi',
+    source: 'Tävlingsregler · Kyorugi (WT)',
+    prompt: 'Vad krävs enligt WT:s tävlingsregler om en tävlande i Kyorugi har tandställning?',
+    answer: 'Specialanpassat vitt/genomskinligt tandskydd (täcker båda käkarna vid behov) samt skriftligt intyg från tandläkare',
+    options: [
+      'Specialanpassat vitt/genomskinligt tandskydd (täcker båda käkarna vid behov) samt skriftligt intyg från tandläkare',
+      'Inget tandskydd behövs om man har tandställning',
+      'Valfritt färgat standardtandskydd utan intyg',
+      'Tävlande med tandställning får alltid tävla utan hjälm'
     ]
   },
 
