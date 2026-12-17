@@ -383,6 +383,52 @@ function renderMatDiagramCard(topicKey) {
   `;
 }
 
+function renderBracesMouthguardCard() {
+  return `
+    <section class="panel mat-card">
+      <div class="panel-header">
+        <div>
+          <span class="source-badge source-wt">Utrustning · WT / STU &amp; Träning</span>
+          <h2 style="margin-top:6px;">Regler för tandskydd &amp; tandställning (räls)</h2>
+        </div>
+        <span class="score-pill pass">GODKÄNT EXEMPEL</span>
+      </div>
+
+      <div class="mat-diagram-grid" style="align-items:center;">
+        <figure style="margin:0;">
+          <img
+            src="assets/tandskydd-tandstallning.jpg"
+            alt="Exempel på godkänt genomskinligt dubbelt tandskydd anpassat för tandställning"
+            loading="lazy"
+            style="width:100%; max-width:440px; display:block; margin:0 auto; border-radius:var(--radius-md); border:1px solid var(--border); box-shadow:var(--shadow-sm);"
+          />
+          <figcaption style="margin-top:8px; font-size:0.82rem; color:var(--text-muted); text-align:center;">
+            Godkänt exempel: genomskinligt (eller vitt) specialtandskydd för tandställning som täcker över- och underkäke med andningshål.
+          </figcaption>
+        </figure>
+
+        <div class="mat-legend">
+          <h3 style="margin:0 0 10px; font-family:var(--font-display); font-size:1.05rem;">Detta gäller om du har tandställning</h3>
+          <ul style="margin:0; padding-left:20px; color:var(--text-primary); display:grid; gap:10px; font-size:0.93rem;">
+            <li>
+              <strong>Endast vitt eller genomskinligt (transparent):</strong> Färgade tandskydd är inte tillåtna enligt WT:s tävlingsregler och stoppas vid utrustningskontrollen.
+            </li>
+            <li>
+              <strong>Specialskydd för tandställning:</strong> Använd ett tandskydd avsett för tandställning (dubbelt skydd om du har räls i både över- och underkäke) så att ingen metall ligger oskyddad mot läppar, kinder eller motståndare.
+            </li>
+            <li>
+              <strong>Skriftligt tandläkarintyg krävs på tävling:</strong> Tävlande med tandställning måste kunna visa upp ett intyg från tandläkare som bekräftar att tandskyddet är rekommenderat och säkert att tävla med.
+            </li>
+            <li>
+              <strong>Gäller även vid sparring på klubben:</strong> Ha alltid ett helt och välsittande tandskydd för tandställning även under matchträning för att undvika skador.
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  `;
+}
+
 function renderRuleCards(sections, topicKey) {
   return `
     <div class="detail-grid" style="margin-top:0;">
@@ -408,6 +454,7 @@ function renderRuleCards(sections, topicKey) {
       `
         )
         .join('')}
+      ${topicKey === 'kyorugi' ? renderBracesMouthguardCard() : ''}
       <div class="panel" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; background:var(--bg-canvas);">
         <div>
           <strong>Redo att testa dina kunskaper på ${topicKey === 'kyorugi' ? 'Fight-reglerna' : 'Poomsae-reglerna'}?</strong>
