@@ -37,7 +37,8 @@ import {
 import {
   renderAuthCard,
   renderAccountPage,
-  renderInstructorPage
+  renderInstructorPage,
+  setNoIndexMeta
 } from './accountViews.js';
 import {
   renderRulesPage,
@@ -59,7 +60,7 @@ function renderAuthNav() {
   } else {
     navAuthSlot.innerHTML = `
       ${auth.isStaff ? `<a href="#/instruktor" class="nav-link" data-route="instruktor">Instruktör</a>` : ''}
-      <a href="#/konto" class="nav-link" data-route="konto">Mitt konto</a>
+      <a href="#/konto" class="nav-link" data-route="konto">Mina sidor</a>
     `;
   }
 }
@@ -2452,6 +2453,7 @@ function injectDemoSubpageBar(segments) {
 // ---------- Router ----------
 
 function router() {
+  setNoIndexMeta(false);
   closeMobileMenu();
   renderAuthNav();
 

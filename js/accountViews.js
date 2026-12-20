@@ -32,7 +32,11 @@ import {
   fetchCustomExams,
   saveCustomExam,
   toggleCustomExamActive,
-  deleteCustomExam
+  deleteCustomExam,
+  fetchMyPersonFolders,
+  fetchAllPersonFolders,
+  linkPersonFolderToUser,
+  downloadPersonFileBlob
 } from './auth.js';
 
 function esc(str = '') {
@@ -276,12 +280,264 @@ export function renderAuthCard(container, { heading, subtext, onSuccess } = {}) 
   draw();
 }
 
+export function setNoIndexMeta(enabled) {
+  let meta = document.querySelector('meta[name="robots"]');
+  if (enabled) {
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.setAttribute('name', 'robots');
+      document.head.appendChild(meta);
+    }
+    meta.setAttribute('content', 'noindex, nofollow, noarchive');
+  } else if (meta) {
+    meta.remove();
+  }
+}
+
+function formatFileSize(bytes = 0) {
+  const n = Number(bytes) || 0;
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+  return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function openBlobLightbox(blobUrl, fileName) {
+  const existing = document.getElementById('person-file-lightbox');
+  if (existing) existing.remove();
+  const overlay = document.createElement('div');
+  overlay.id = 'person-file-lightbox';
+  overlay.style.cssText =
+    'position:fixed; inset:0; z-index:9999; background:rgba(15,23,42,0.88); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; gap:14px;';
+  overlay.innerHTML = `
+    <div style="display:flex; align-items:center; justify-content:space-between; width:100%; max-width:960px; color:#f8fafc; gap:12px;">
+      <strong style="font-size:0.95rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(fileName)}</strong>
+      <div style="display:flex; gap:8px; flex-shrink:0;">
+        <a href="${blobUrl}" download="${esc(fileName)}" class="btn btn-primary btn-sm">Ladda ner</a>
+        <button type="button" class="btn btn-outline btn-sm" id="pf-lb-close" style="color:#f8fafc; border-color:rgba(255,255,255,0.4);">Stäng ✕</button>
+      </div>
+    </div>
+    <img src="${blobUrl}" alt="${esc(fileName)}" style="max-width:100%; max-height:80vh; border-radius:10px; box-shadow:0 20px 50px rgba(0,0,0,0.45); object-fit:contain;" />
+  `;
+  const close = () => overlay.remove();
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) close();
+  });
+  document.body.appendChild(overlay);
+  document.getElementById('pf-lb-close')?.addEventListener('click', close);
+}
+
+/**
+ * Renderar filer från en personmapp grupperade i 3 flikar:
+ * Bilder | Dokument | Utvärderingar.
+ * Alla filer hämtas autentiserat via privat Supabase Storage (aldrig publika URL:er).
+ */
+function mountPersonFolderFiles(mountEl, folder, { initialGroup = null } = {}) {
+  const files = folder?.files || [];
+  const groups = {
+    images: files.filter((f) => f.file_group === 'images'),
+    documents: files.filter((f) => f.file_group === 'documents'),
+    evaluations: files.filter((f) => f.file_group === 'evaluations')
+  };
+
+  let activeGroup =
+    initialGroup ||
+    (groups.images.length
+      ? 'images'
+      : groups.documents.length
+        ? 'documents'
+        : groups.evaluations.length
+          ? 'evaluations'
+          : 'images');
+
+  const activeBlobUrls = [];
+  const cleanupBlobs = () => {
+    while (activeBlobUrls.length) {
+      URL.revokeObjectURL(activeBlobUrls.pop());
+    }
+  };
+
+  async function openPrivateFile(file, downloadOnly = false) {
+    const blob = await downloadPersonFileBlob(file.storage_path);
+    const typedBlob = file.mime_type ? new Blob([blob], { type: file.mime_type }) : blob;
+    const url = URL.createObjectURL(typedBlob);
+    activeBlobUrls.push(url);
+    if (downloadOnly) {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = file.file_name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    } else if (file.mime_type?.startsWith('image/')) {
+      openBlobLightbox(url, file.file_name);
+    } else {
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+  }
+
+  function draw() {
+    cleanupBlobs();
+    const list = groups[activeGroup] || [];
+
+    mountEl.innerHTML = `
+      <div class="tab-strip" style="margin-bottom:14px;">
+        <button type="button" class="tab-btn ${activeGroup === 'images' ? 'active' : ''}" data-pf-group="images">
+          Bilder (${groups.images.length})
+        </button>
+        <button type="button" class="tab-btn ${activeGroup === 'documents' ? 'active' : ''}" data-pf-group="documents">
+          Dokument (${groups.documents.length})
+        </button>
+        <button type="button" class="tab-btn ${activeGroup === 'evaluations' ? 'active' : ''}" data-pf-group="evaluations">
+          Utvärderingar (${groups.evaluations.length})
+        </button>
+      </div>
+      <div id="pf-group-body"></div>
+    `;
+
+    mountEl.querySelectorAll('[data-pf-group]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeGroup = btn.dataset.pfGroup;
+        draw();
+      });
+    });
+
+    const body = mountEl.querySelector('#pf-group-body');
+    if (!list.length) {
+      const emptyText =
+        activeGroup === 'images'
+          ? 'Inga bilder i denna mapp ännu.'
+          : activeGroup === 'documents'
+            ? 'Inga dokument i denna mapp ännu.'
+            : 'Inga utvärderingar i denna mapp ännu.';
+      body.innerHTML = `<p style="color:var(--text-muted); margin:0; font-size:0.9rem;">${emptyText}</p>`;
+      return;
+    }
+
+    if (activeGroup === 'images') {
+      body.innerHTML = `
+        <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); gap:12px;">
+          ${list
+            .map(
+              (f) => `
+            <div class="panel" style="padding:10px; display:flex; flex-direction:column; gap:8px;">
+              <div
+                data-pf-thumb="${esc(f.drive_file_id)}"
+                style="aspect-ratio:4/3; border-radius:var(--radius-sm); background:var(--bg-subtle); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; overflow:hidden; cursor:pointer;"
+                title="Klicka för att förstora"
+              >
+                <span style="font-size:0.78rem; color:var(--text-muted);">Laddar bild…</span>
+              </div>
+              <div style="font-size:0.82rem; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${esc(f.file_name)}">
+                ${esc(f.file_name)}
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:0.76rem; color:var(--text-muted);">
+                <span>${esc(formatFileSize(f.size_bytes))}</span>
+                <button type="button" class="btn btn-outline btn-sm" style="padding:3px 8px; font-size:0.75rem;" data-pf-dl="${esc(f.drive_file_id)}">Ladda ner</button>
+              </div>
+            </div>
+          `
+            )
+            .join('')}
+        </div>
+      `;
+
+      // Ladda tumnaglar autentiserat i minnet (aldrig publika URL:er)
+      list.forEach(async (f) => {
+        const slot = body.querySelector(`[data-pf-thumb="${CSS.escape(f.drive_file_id)}"]`);
+        if (!slot) return;
+        try {
+          const blob = await downloadPersonFileBlob(f.storage_path);
+          const typedBlob = f.mime_type ? new Blob([blob], { type: f.mime_type }) : blob;
+          const url = URL.createObjectURL(typedBlob);
+          activeBlobUrls.push(url);
+          slot.innerHTML = `<img src="${url}" alt="${esc(f.file_name)}" style="width:100%; height:100%; object-fit:cover; display:block;" />`;
+          slot.addEventListener('click', () => openBlobLightbox(url, f.file_name));
+        } catch {
+          slot.innerHTML = `<span style="font-size:0.78rem; color:var(--accent-red);">Kunde inte laddas</span>`;
+        }
+      });
+
+      body.querySelectorAll('[data-pf-dl]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const f = list.find((x) => x.drive_file_id === btn.dataset.pfDl);
+          if (!f) return;
+          btn.disabled = true;
+          try {
+            await openPrivateFile(f, true);
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      });
+      return;
+    }
+
+    // Dokument eller Utvärderingar
+    body.innerHTML = `
+      <div style="display:grid; gap:10px;">
+        ${list
+          .map((f) => {
+            const subFolder = f.relative_path.includes('/')
+              ? f.relative_path.split('/').slice(0, -1).join(' / ')
+              : '';
+            return `
+              <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding:12px 14px; border:1px solid var(--border); border-radius:var(--radius-md); background:var(--bg-canvas);">
+                <div style="min-width:200px; flex:1;">
+                  <div style="font-weight:700; font-size:0.93rem;">${esc(f.file_name)}</div>
+                  <div style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">
+                    ${subFolder ? `${esc(subFolder)} · ` : ''}${esc(formatFileSize(f.size_bytes))}${
+                      f.drive_modified_at ? ` · Uppdaterad ${esc(formatShortDate(f.drive_modified_at))}` : ''
+                    }
+                  </div>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-primary btn-sm" data-pf-open="${esc(f.drive_file_id)}">Öppna</button>
+                  <button type="button" class="btn btn-outline btn-sm" data-pf-dl="${esc(f.drive_file_id)}">Ladda ner</button>
+                </div>
+              </div>
+            `;
+          })
+          .join('')}
+      </div>
+    `;
+
+    body.querySelectorAll('[data-pf-open]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const f = list.find((x) => x.drive_file_id === btn.dataset.pfOpen);
+        if (!f) return;
+        btn.disabled = true;
+        try {
+          await openPrivateFile(f, false);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+
+    body.querySelectorAll('[data-pf-dl]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const f = list.find((x) => x.drive_file_id === btn.dataset.pfDl);
+        if (!f) return;
+        btn.disabled = true;
+        try {
+          await openPrivateFile(f, true);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+  }
+
+  draw();
+}
+
 /**
  * Vy: Mitt konto & Mina sparade graderingsprov (#/konto)
  */
 export async function renderAccountPage(appEl) {
+  setNoIndexMeta(true);
   const auth = getAuthState();
-  document.title = 'Mitt konto – Chae Akademi Ängelholm';
+  document.title = 'Mina sidor – Chae Akademi Ängelholm';
 
   if (auth.loading) {
     appEl.innerHTML = `<div class="container loading-state"><p>Kontrollerar inloggning…</p></div>`;
@@ -292,8 +548,8 @@ export async function renderAccountPage(appEl) {
     appEl.innerHTML = `
       <div class="container">
         <div class="page-header" style="text-align:center;">
-          <h1>Mitt konto</h1>
-          <p style="margin:0 auto;">Logga in eller skapa konto för att göra graderingsprov och spara dina resultat.</p>
+          <h1>Mina sidor</h1>
+          <p style="margin:0 auto;">Logga in eller skapa konto för att se dina sidor, filer, utvärderingar och sparade graderingsprov.</p>
         </div>
         <div id="account-auth-mount"></div>
       </div>
@@ -348,6 +604,19 @@ export async function renderAccountPage(appEl) {
           </form>
         </section>
 
+        <section class="panel" id="my-files-section">
+          <div class="panel-header">
+            <div>
+              <h2>Mina filer &amp; utvärderingar</h2>
+              <p style="margin:4px 0 0; font-size:0.84rem; color:var(--text-secondary);">
+                Dina personliga bilder, dokument och utvärderingar från klubben – skyddade och endast synliga för dig och dina instruktörer.
+              </p>
+            </div>
+            <span class="source-badge source-club">Privat · Skyddad</span>
+          </div>
+          <div id="my-files-mount"><p style="color:var(--text-muted); margin:0;">Hämtar dina filer…</p></div>
+        </section>
+
         <section class="panel">
           <div class="panel-header">
             <h2>Mina sparade graderingsprov</h2>
@@ -377,7 +646,38 @@ export async function renderAccountPage(appEl) {
     }
   });
 
-  const results = await fetchMyExamResults();
+  const [results, myFolders] = await Promise.all([
+    fetchMyExamResults(),
+    fetchMyPersonFolders()
+  ]);
+
+  const filesMount = document.getElementById('my-files-mount');
+  if (filesMount) {
+    if (!myFolders.length) {
+      filesMount.innerHTML = `
+        <p style="color:var(--text-secondary); margin:0; font-size:0.9rem;">
+          Ingen personmapp är kopplad till ditt konto ännu. Kontakta huvudinstruktören (admin) om dina bilder, dokument eller utvärderingar ska kopplas hit.
+        </p>
+      `;
+    } else if (myFolders.length === 1) {
+      mountPersonFolderFiles(filesMount, myFolders[0]);
+    } else {
+      filesMount.innerHTML = myFolders
+        .map(
+          (folder, idx) => `
+          <div style="margin-bottom:${idx < myFolders.length - 1 ? '22px' : '0'};">
+            <h3 style="margin:0 0 10px; font-family:var(--font-display); font-size:1.02rem;">${esc(folder.folder_name)}</h3>
+            <div id="my-folder-slot-${idx}"></div>
+          </div>
+        `
+        )
+        .join('');
+      myFolders.forEach((folder, idx) => {
+        mountPersonFolderFiles(document.getElementById(`my-folder-slot-${idx}`), folder);
+      });
+    }
+  }
+
   const mount = document.getElementById('my-exams-mount');
   if (!mount) return;
 
@@ -463,13 +763,15 @@ export async function renderInstructorPage(appEl) {
     return;
   }
 
+  setNoIndexMeta(true);
+
   const hashQuery = window.location.hash.includes('?')
     ? new URLSearchParams(window.location.hash.split('?')[1])
     : new URLSearchParams();
   const requestedTab = hashQuery.get('tab');
-  let activeTab = ['results', 'users', 'news', 'create-exam'].includes(requestedTab)
+  let activeTab = ['results', 'users', 'folders', 'news', 'create-exam'].includes(requestedTab)
     ? requestedTab
-    : 'results'; // 'results' | 'users' | 'news' | 'create-exam'
+    : 'results'; // 'results' | 'users' | 'folders' | 'news' | 'create-exam'
   let allResults = [];
   let allProfiles = [];
   let danSettings = {};
@@ -477,6 +779,9 @@ export async function renderInstructorPage(appEl) {
   let allTags = [];
   let allUserTags = [];
   let customExams = [];
+  let allPersonFolders = [];
+  let selectedFolderId = null;
+  let folderSearchQuery = '';
   let selectedTagId = null;
   let editingExamId = null;
   let createExamSubTab = 'exams'; // 'exams' | 'tags' | 'dan'
@@ -485,25 +790,37 @@ export async function renderInstructorPage(appEl) {
     <div class="container">
       <div class="page-header">
         <h1>Instruktörsvy</h1>
-        <p>Översikt över alla elevers graderingsprov, klubbnyheter, elevtaggar${auth.isAdmin ? ', rollhantering' : ''} samt skapa graderingsprov.</p>
+        <p>Översikt över alla elevers graderingsprov, personmappar, klubbnyheter, elevtaggar${auth.isAdmin ? ', rollhantering' : ''} samt skapa graderingsprov.</p>
       </div>
       <div id="instructor-body"><p style="color:var(--text-muted);">Laddar data…</p></div>
     </div>
   `;
 
   try {
-    [allResults, allProfiles, danSettings, clubNewsState, allTags, allUserTags, customExams] =
-      await Promise.all([
-        fetchAllExamResults(),
-        fetchAllProfiles(),
-        fetchExamSettings(),
-        fetchClubNews(),
-        fetchStudentTags(),
-        fetchAllUserTags(),
-        fetchCustomExams()
-      ]);
+    [
+      allResults,
+      allProfiles,
+      danSettings,
+      clubNewsState,
+      allTags,
+      allUserTags,
+      customExams,
+      allPersonFolders
+    ] = await Promise.all([
+      fetchAllExamResults(),
+      fetchAllProfiles(),
+      fetchExamSettings(),
+      fetchClubNews(),
+      fetchStudentTags(),
+      fetchAllUserTags(),
+      fetchCustomExams(),
+      fetchAllPersonFolders()
+    ]);
     if (allTags.length && !selectedTagId) {
       selectedTagId = allTags[0].id;
+    }
+    if (allPersonFolders.length && !selectedFolderId) {
+      selectedFolderId = allPersonFolders[0].drive_folder_id;
     }
   } catch (err) {
     document.getElementById('instructor-body').innerHTML = `
@@ -558,6 +875,9 @@ export async function renderInstructorPage(appEl) {
         <button type="button" class="tab-btn ${activeTab === 'users' ? 'active' : ''}" data-inst-tab="users">
           ${auth.isAdmin ? 'Administrera instruktörer & elever' : 'Registrerade elever'} (${allProfiles.length})
         </button>
+        <button type="button" class="tab-btn ${activeTab === 'folders' ? 'active' : ''}" data-inst-tab="folders">
+          Personmappar (${allPersonFolders.length})
+        </button>
         <button type="button" class="tab-btn ${activeTab === 'news' ? 'active' : ''}" data-inst-tab="news">
           Nyheter (${clubNewsState.items.length})
         </button>
@@ -580,10 +900,221 @@ export async function renderInstructorPage(appEl) {
       renderResultsTab();
     } else if (activeTab === 'users') {
       renderUsersTab();
+    } else if (activeTab === 'folders') {
+      renderPersonFoldersTab();
     } else if (activeTab === 'news') {
       renderNewsAdminTab();
     } else if (activeTab === 'create-exam') {
       renderCreateExamTab();
+    }
+  }
+
+  function renderPersonFoldersTab() {
+    const mount = document.getElementById('inst-tab-content');
+    if (!mount) return;
+
+    const profileMap = new Map(allProfiles.map((p) => [p.id, p]));
+    const sortedProfiles = [...allProfiles].sort((a, b) =>
+      (a.full_name || a.email || '').localeCompare(b.full_name || b.email || '', 'sv')
+    );
+
+    const q = folderSearchQuery.trim().toLowerCase();
+    const filtered = allPersonFolders.filter((f) => {
+      if (!q) return true;
+      const linked = f.user_id ? profileMap.get(f.user_id) : null;
+      const hay = `${f.folder_name} ${f.drive_folder_id} ${linked?.full_name || ''} ${linked?.email || ''}`.toLowerCase();
+      return hay.includes(q);
+    });
+
+    const selected =
+      allPersonFolders.find((f) => f.drive_folder_id === selectedFolderId) ||
+      filtered[0] ||
+      null;
+    if (selected) selectedFolderId = selected.drive_folder_id;
+
+    const linkedCount = allPersonFolders.filter((f) => Boolean(f.user_id)).length;
+
+    mount.innerHTML = `
+      <div class="detail-grid" style="margin-top:0;">
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Personmappar från Google Drive (${allPersonFolders.length})</h2>
+              <p style="margin:4px 0 0; font-size:0.86rem; color:var(--text-secondary);">
+                ${linkedCount} av ${allPersonFolders.length} mappar är kopplade till inloggade konton.
+                Kopplingen använder Drive-mappens oföränderliga <strong>Drive-ID</strong> som nyckel (tål namnbyte i Drive).
+                Passfoton och arkiverade filer är exkluderade.
+              </p>
+            </div>
+            <span class="source-badge ${auth.isAdmin ? 'source-dan' : 'source-club'}">
+              ${auth.isAdmin ? 'Admin: kan koppla konton' : 'Instruktör: läsbehörighet'}
+            </span>
+          </div>
+
+          ${
+            !auth.isAdmin
+              ? `<div class="alert-box info" style="margin-bottom:14px;">Du är inloggad som instruktör och kan öppna alla personmappar nedan. Endast huvudinstruktör (admin) kan koppla mappar mot inloggade användarkonton.</div>`
+              : ''
+          }
+
+          <div style="margin-bottom:14px;">
+            <input
+              type="search"
+              id="pf-search-input"
+              class="form-input"
+              value="${esc(folderSearchQuery)}"
+              placeholder="Sök personmapp eller kopplad användare…"
+            />
+          </div>
+
+          <div style="overflow-x:auto;">
+            <table class="term-table">
+              <thead>
+                <tr>
+                  <th>Mapp i Drive</th>
+                  <th>Innehåll</th>
+                  <th>Kopplad till inloggning</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                ${
+                  filtered.length
+                    ? filtered
+                        .map((f) => {
+                          const linked = f.user_id ? profileMap.get(f.user_id) : null;
+                          const imgN = f.files.filter((x) => x.file_group === 'images').length;
+                          const docN = f.files.filter((x) => x.file_group === 'documents').length;
+                          const evalN = f.files.filter((x) => x.file_group === 'evaluations').length;
+                          const isSelected = selected && selected.drive_folder_id === f.drive_folder_id;
+                          return `
+                            <tr style="${isSelected ? 'background:var(--bg-subtle);' : ''}">
+                              <td>
+                                <strong>${esc(f.folder_name)}</strong>
+                                <div style="font-size:0.74rem; color:var(--text-muted); font-family:monospace;">ID: ${esc(f.drive_folder_id.slice(0, 14))}…</div>
+                              </td>
+                              <td style="font-size:0.84rem; color:var(--text-secondary); white-space:nowrap;">
+                                ${imgN} bilder · ${docN} dok · ${evalN} utvärd.
+                              </td>
+                              <td>
+                                ${
+                                  auth.isAdmin
+                                    ? `
+                                  <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                                    <select class="form-select" data-pf-link-select="${esc(f.drive_folder_id)}" style="min-width:210px; padding:6px 10px; font-size:0.84rem;">
+                                      <option value="">— Ej kopplad —</option>
+                                      ${sortedProfiles
+                                        .map(
+                                          (p) =>
+                                            `<option value="${esc(p.id)}" ${f.user_id === p.id ? 'selected' : ''}>${esc(
+                                              p.full_name || p.email
+                                            )} (${esc(p.email)})</option>`
+                                        )
+                                        .join('')}
+                                    </select>
+                                    <button type="button" class="btn btn-primary btn-sm" data-pf-link-save="${esc(f.drive_folder_id)}">Spara</button>
+                                  </div>
+                                `
+                                    : linked
+                                      ? `<span class="score-pill pass">${esc(linked.full_name || linked.email)}</span>`
+                                      : `<span style="color:var(--text-muted); font-size:0.84rem;">Ej kopplad</span>`
+                                }
+                              </td>
+                              <td style="text-align:right;">
+                                <button type="button" class="btn ${isSelected ? 'btn-secondary' : 'btn-outline'} btn-sm" data-pf-open-folder="${esc(f.drive_folder_id)}">
+                                  ${isSelected ? 'Visas nedan' : 'Visa filer'}
+                                </button>
+                              </td>
+                            </tr>
+                          `;
+                        })
+                        .join('')
+                    : `<tr><td colspan="4" style="text-align:center; color:var(--text-muted);">Inga personmappar matchar sökningen.</td></tr>`
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        ${
+          selected
+            ? `
+          <section class="panel" id="inst-selected-folder-panel">
+            <div class="panel-header">
+              <div>
+                <h2>Mapp: ${esc(selected.folder_name)}</h2>
+                <p style="margin:4px 0 0; font-size:0.84rem; color:var(--text-secondary);">
+                  Nyckel (Drive-ID): <code>${esc(selected.drive_folder_id)}</code> ·
+                  ${
+                    selected.user_id && profileMap.get(selected.user_id)
+                      ? `Kopplad till <strong>${esc(profileMap.get(selected.user_id).full_name || profileMap.get(selected.user_id).email)}</strong>`
+                      : 'Ej kopplad till något konto ännu'
+                  }
+                </p>
+              </div>
+              <span class="source-badge source-club">${selected.files.length} filer</span>
+            </div>
+            <div id="inst-folder-files-mount"></div>
+          </section>
+        `
+            : ''
+        }
+      </div>
+    `;
+
+    const searchInput = document.getElementById('pf-search-input');
+    searchInput?.addEventListener('input', () => {
+      folderSearchQuery = searchInput.value;
+      renderPersonFoldersTab();
+      const restored = document.getElementById('pf-search-input');
+      if (restored) {
+        restored.focus();
+        restored.setSelectionRange(restored.value.length, restored.value.length);
+      }
+    });
+
+    mount.querySelectorAll('[data-pf-open-folder]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedFolderId = btn.dataset.pfOpenFolder;
+        renderPersonFoldersTab();
+        document.getElementById('inst-selected-folder-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    if (auth.isAdmin) {
+      mount.querySelectorAll('[data-pf-link-save]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const fid = btn.dataset.pfLinkSave;
+          const sel = mount.querySelector(`[data-pf-link-select="${CSS.escape(fid)}"]`);
+          const targetUserId = sel ? sel.value || null : null;
+          btn.disabled = true;
+          btn.textContent = 'Sparar…';
+          try {
+            await linkPersonFolderToUser(fid, targetUserId);
+            const targetFolder = allPersonFolders.find((x) => x.drive_folder_id === fid);
+            if (targetFolder) {
+              targetFolder.user_id = targetUserId;
+              targetFolder.linked_at = targetUserId ? new Date().toISOString() : null;
+            }
+            const linkedProfile = targetUserId ? profileMap.get(targetUserId) : null;
+            renderBody({
+              type: 'success',
+              text: targetUserId
+                ? `Mappen "${targetFolder?.folder_name}" kopplades till ${linkedProfile?.full_name || linkedProfile?.email}.`
+                : `Kopplingen togs bort från mappen "${targetFolder?.folder_name}".`
+            });
+          } catch (err) {
+            renderBody({ type: 'error', text: err.message || 'Kunde inte spara kopplingen.' });
+          }
+        });
+      });
+    }
+
+    if (selected) {
+      const filesMount = document.getElementById('inst-folder-files-mount');
+      if (filesMount) {
+        mountPersonFolderFiles(filesMount, selected);
+      }
     }
   }
 

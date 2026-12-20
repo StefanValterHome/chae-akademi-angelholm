@@ -727,5 +727,106 @@ export async function fetchCompletedUsersForExam(examId) {
   return data || [];
 }
 
+// ============================================================================
+// Personmappar (Google Drive -> Privat Supabase Storage -> Mina Sidor)
+// ============================================================================
+
+export async function fetchMyPersonFolders() {
+  if (!supabase || !state.user) return [];
+  const { data: folders, error } = await supabase
+    .from('person_folders')
+    .select('drive_folder_id, folder_name, user_id, linked_at, last_synced_at')
+    .eq('user_id', state.user.id)
+    .order('folder_name', { ascending: true });
+  if (error) {
+    console.warn('Kunde inte hämta dina personmappar:', error.message);
+    return [];
+  }
+  if (!folders || !folders.length) return [];
+
+  const folderIds = folders.map((f) => f.drive_folder_id);
+  const { data: files, error: fileErr } = await supabase
+    .from('person_files')
+    .select('drive_file_id, drive_folder_id, file_name, mime_type, file_group, relative_path, storage_path, size_bytes, drive_modified_at')
+    .in('drive_folder_id', folderIds)
+    .order('file_name', { ascending: true });
+
+  if (fileErr) {
+    console.warn('Kunde inte hämta filer i din mapp:', fileErr.message);
+  }
+
+  const byFolder = new Map();
+  for (const f of files || []) {
+    if (!byFolder.has(f.drive_folder_id)) byFolder.set(f.drive_folder_id, []);
+    byFolder.get(f.drive_folder_id).push(f);
+  }
+
+  return folders.map((folder) => ({
+    ...folder,
+    files: byFolder.get(folder.drive_folder_id) || []
+  }));
+}
+
+export async function fetchAllPersonFolders() {
+  if (!supabase || !getAuthState().isStaff) return [];
+  const [{ data: folders, error: fErr }, { data: files, error: fileErr }] = await Promise.all([
+    supabase
+      .from('person_folders')
+      .select('drive_folder_id, folder_name, user_id, linked_by, linked_at, last_synced_at')
+      .order('folder_name', { ascending: true }),
+    supabase
+      .from('person_files')
+      .select('drive_file_id, drive_folder_id, file_name, mime_type, file_group, relative_path, storage_path, size_bytes, drive_modified_at')
+      .order('file_name', { ascending: true })
+  ]);
+
+  if (fErr) {
+    console.warn('Kunde inte hämta personmappar:', fErr.message);
+    return [];
+  }
+  if (fileErr) {
+    console.warn('Kunde inte hämta personfiler:', fileErr.message);
+  }
+
+  const byFolder = new Map();
+  for (const f of files || []) {
+    if (!byFolder.has(f.drive_folder_id)) byFolder.set(f.drive_folder_id, []);
+    byFolder.get(f.drive_folder_id).push(f);
+  }
+
+  return (folders || []).map((folder) => ({
+    ...folder,
+    files: byFolder.get(folder.drive_folder_id) || []
+  }));
+}
+
+export async function linkPersonFolderToUser(driveFolderId, userId) {
+  const auth = getAuthState();
+  if (!supabase || !auth.isAdmin) {
+    throw new Error('Endast huvudinstruktör (admin) kan koppla en Drive-mapp mot ett användarkonto.');
+  }
+  const cleanUserId = userId ? String(userId).trim() : null;
+  const nowIso = new Date().toISOString();
+  const { error } = await supabase
+    .from('person_folders')
+    .update({
+      user_id: cleanUserId,
+      linked_by: cleanUserId ? state.user.id : null,
+      linked_at: cleanUserId ? nowIso : null,
+      updated_at: nowIso
+    })
+    .eq('drive_folder_id', driveFolderId);
+  if (error) throw error;
+}
+
+export async function downloadPersonFileBlob(storagePath) {
+  if (!supabase || !state.user) {
+    throw new Error('Du måste vara inloggad för att öppna denna fil.');
+  }
+  const { data, error } = await supabase.storage.from('person-files').download(storagePath);
+  if (error) throw error;
+  return data;
+}
+
 
 
