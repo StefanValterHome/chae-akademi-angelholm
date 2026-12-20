@@ -41,9 +41,21 @@ SKIP_ROOT_FOLDERS = {
 }
 
 GDPR_SENSITIVE_PATTERN = re.compile(
-    r"(pass|passport|passfoto|idfoto|identification|id[-_ ]?kort|legitimation|k[öo]rkort|personbevis)",
+    r"(pass|passport|passfoto|idfoto|identification|id[-_ ]?kort|legitimation|k[öo]rkort|driver[-_ ]?s?licen|personbevis)",
     re.IGNORECASE,
 )
+
+# Visuellt identifierade pass / körkort / personbevis med neutrala kameranamn (får aldrig synkas)
+GDPR_BLOCKED_FILE_IDS = {
+    "1Ge8o7dd3GgK_9sFpQEuzUbwAFNvEdalU",  # Albin – Personbevis (Skatteverket)
+    "11RPq12-WgZ7XFpuspo5EGzwVWG-gFuLV",  # Alma – Pass
+    "1CODUEwv7bwRQ88NHuSHS-uP8C7QIRT4N",  # Emma – Pass
+    "1CYNNy8z0_ktkfyWDJvMBjEiecgEKI7vx",  # Emma – Pass
+    "13R6AGFWSCIWJvq6jZw-0CSeOdcO9sKvg",  # Emma – Pass
+    "10fmxm-s-jU_aHkVrQjw-I2O7HWv5Hli2",  # Fabiola – Pass
+    "1H0tZbuBtn6S5rmqexRUgX_hzTKlz2KjW",  # Fabiola – Pass
+    "1tQO-TtmuBZIeZiqFqMp4meNUFv533QOQ",  # Johao – Körkort
+}
 
 GOOGLE_EXPORT_MAP = {
     "application/vnd.google-apps.document": ("pdf", "application/pdf"),
@@ -92,7 +104,9 @@ def gdrive_ls(folder_id):
     return json.loads(out)
 
 
-def is_sensitive_gdpr_file(filename, rel_path):
+def is_sensitive_gdpr_file(filename, rel_path, file_id=""):
+    if file_id and file_id in GDPR_BLOCKED_FILE_IDS:
+        return True
     return bool(GDPR_SENSITIVE_PATTERN.search(filename)) or bool(
         GDPR_SENSITIVE_PATTERN.search(rel_path)
     )
@@ -195,7 +209,7 @@ def main():
                             continue
                         walk(it["id"], rel)
                     else:
-                        if is_sensitive_gdpr_file(nm, rel):
+                        if is_sensitive_gdpr_file(nm, rel, it["id"]):
                             skipped_gdpr.append(f"{fname}/{rel}")
                             continue
                         discovered.append(
