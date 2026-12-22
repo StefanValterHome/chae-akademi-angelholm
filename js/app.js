@@ -2547,6 +2547,124 @@ if (themeToggleBtn) {
   });
 }
 
+// ---------- Diskret jultema: fallande snö & växlingsknapp ----------
+
+function initChristmasSnow() {
+  const canvas = document.getElementById('xmas-snow-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const prefersReduced =
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReduced) return;
+
+  let width = 0;
+  let height = 0;
+  let flakes = [];
+  let rafId = null;
+
+  function resize() {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+  }
+
+  function createFlake(startRandomY = false) {
+    return {
+      x: Math.random() * width,
+      y: startRandomY ? Math.random() * height : -10,
+      r: 1.2 + Math.random() * 2.6,
+      speedY: 0.35 + Math.random() * 0.75,
+      drift: (Math.random() - 0.5) * 0.35,
+      swayOffset: Math.random() * Math.PI * 2,
+      swaySpeed: 0.008 + Math.random() * 0.012,
+      alpha: 0.32 + Math.random() * 0.45
+    };
+  }
+
+  function seedFlakes() {
+    const count = Math.min(44, Math.max(20, Math.round(window.innerWidth / 34)));
+    flakes = Array.from({ length: count }, () => createFlake(true));
+  }
+
+  function frame() {
+    if (document.documentElement.dataset.xmas !== 'on' || document.hidden) {
+      ctx.clearRect(0, 0, width, height);
+      rafId = null;
+      return;
+    }
+
+    const isDark = document.documentElement.dataset.theme === 'dark';
+    ctx.clearRect(0, 0, width, height);
+
+    for (const f of flakes) {
+      f.swayOffset += f.swaySpeed;
+      f.y += f.speedY;
+      f.x += f.drift + Math.sin(f.swayOffset) * 0.35;
+
+      if (f.y > height + 8) {
+        f.y = -8;
+        f.x = Math.random() * width;
+      }
+      if (f.x > width + 8) f.x = -8;
+      if (f.x < -8) f.x = width + 8;
+
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fillStyle = isDark
+        ? `rgba(241, 245, 249, ${f.alpha * 0.85})`
+        : `rgba(148, 163, 184, ${f.alpha * 0.55})`;
+      ctx.fill();
+    }
+
+    rafId = window.requestAnimationFrame(frame);
+  }
+
+  function syncSnowLoop() {
+    const active = document.documentElement.dataset.xmas === 'on' && !document.hidden;
+    if (active && !rafId) {
+      resize();
+      if (!flakes.length) seedFlakes();
+      rafId = window.requestAnimationFrame(frame);
+    } else if (!active && rafId) {
+      window.cancelAnimationFrame(rafId);
+      rafId = null;
+      ctx.clearRect(0, 0, width, height);
+    }
+  }
+
+  window.addEventListener('resize', () => {
+    if (document.documentElement.dataset.xmas === 'on') {
+      resize();
+      seedFlakes();
+    }
+  });
+  document.addEventListener('visibilitychange', syncSnowLoop);
+
+  window.__syncXmasSnow = syncSnowLoop;
+  syncSnowLoop();
+}
+
+const xmasToggleBtn = document.getElementById('xmas-toggle');
+if (xmasToggleBtn) {
+  const syncXmasLabel = () => {
+    const isOn = document.documentElement.dataset.xmas !== 'off';
+    xmasToggleBtn.setAttribute('aria-pressed', String(isOn));
+    xmasToggleBtn.setAttribute('aria-label', isOn ? 'Stäng av jultema' : 'Slå på jultema');
+    xmasToggleBtn.setAttribute('title', isOn ? 'Stäng av jultema' : 'Slå på jultema');
+  };
+  syncXmasLabel();
+  xmasToggleBtn.addEventListener('click', () => {
+    const next = document.documentElement.dataset.xmas === 'off' ? 'on' : 'off';
+    document.documentElement.dataset.xmas = next;
+    try {
+      localStorage.setItem('chae-xmas-mode', next);
+    } catch {}
+    syncXmasLabel();
+    if (typeof window.__syncXmasSnow === 'function') window.__syncXmasSnow();
+  });
+}
+
 onAuthChange((auth) => {
   renderAuthNav();
   if (isDemoMode()) return;
@@ -2573,4 +2691,5 @@ window.addEventListener('DOMContentLoaded', () => {
   renderAuthNav();
   router();
   initAuth();
+  initChristmasSnow();
 });

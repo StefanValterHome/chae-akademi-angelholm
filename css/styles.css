@@ -2241,8 +2241,161 @@ iframe {
   padding-right: 190px;
 }
 
+/* ==========================================================================
+   Diskret jultema (växlingsbart via snöflinge-knappen i headern)
+   ========================================================================== */
 
+.xmas-snow-canvas {
+  display: none;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 40;
+}
 
+.brand-logo-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
 
+.xmas-santa-hat {
+  display: none;
+  position: absolute;
+  top: -10px;
+  left: -7px;
+  transform: rotate(-18deg);
+  filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.18));
+  pointer-events: none;
+}
 
+.xmas-footer-scene {
+  display: none;
+}
 
+[data-xmas="on"] {
+  --xmas-crimson: #b91c1c;
+  --xmas-gold: #d97706;
+  --xmas-pine: #166534;
+  --xmas-snow-hill: #e6ecf4;
+}
+
+[data-theme="dark"][data-xmas="on"] {
+  --xmas-snow-hill: #1f2d40;
+}
+
+[data-xmas="on"] .xmas-snow-canvas {
+  display: block;
+}
+
+[data-xmas="on"] .xmas-santa-hat {
+  display: block;
+}
+
+[data-xmas="on"] .site-header {
+  border-bottom-color: rgba(185, 28, 28, 0.22);
+}
+
+[data-xmas="on"] .site-header::before {
+  content: '';
+  display: block;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    #991b1b 0%,
+    #dc2626 22%,
+    #f59e0b 40%,
+    #166534 55%,
+    #dc2626 78%,
+    #991b1b 100%
+  );
+  opacity: 0.88;
+}
+
+[data-xmas="on"] .nav-link.active {
+  color: var(--accent-red);
+  background: var(--accent-red-soft);
+}
+
+[data-theme="dark"][data-xmas="on"] .nav-link.active {
+  background: rgba(200, 30, 30, 0.18);
+  color: #fca5a5;
+}
+
+[data-xmas="on"] .xmas-toggle {
+  border-color: rgba(200, 30, 30, 0.4);
+  background: var(--accent-red-soft);
+}
+
+[data-theme="dark"][data-xmas="on"] .xmas-toggle {
+  border-color: rgba(248, 113, 113, 0.42);
+  background: rgba(200, 30, 30, 0.18);
+}
+
+[data-xmas="on"] .hero {
+  border-top: 3px solid rgba(200, 30, 30, 0.55);
+}
+
+[data-xmas="on"] .panel:hover,
+[data-xmas="on"] .grade-card:hover {
+  border-color: rgba(200, 30, 30, 0.35);
+}
+
+[data-xmas="on"] .site-footer {
+  border-top-color: rgba(185, 28, 28, 0.24);
+  padding-top: 0;
+  overflow: hidden;
+}
+
+[data-xmas="on"] .xmas-footer-scene {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 14px;
+  padding-bottom: 10px;
+  margin-bottom: 18px;
+  border-bottom: 1px dashed rgba(185, 28, 28, 0.22);
+}
+
+.xmas-footer-greeting {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--accent-red);
+  letter-spacing: -0.01em;
+  padding-bottom: 6px;
+}
+
+[data-theme="dark"][data-xmas="on"] .xmas-footer-greeting {
+  color: #fca5a5;
+}
+
+.xmas-scene-svg {
+  flex-shrink: 0;
+  display: block;
+}
+
+@media (max-width: 600px) {
+  [data-xmas="on"] .xmas-footer-scene {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+  }
+
+  .xmas-footer-greeting {
+    padding-bottom: 0;
+    font-size: 0.85rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-snow-canvas {
+    display: none !important;
+  }
+}

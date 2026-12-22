@@ -18,6 +18,8 @@
         if (localStorage.getItem('chae-demo-mode') === 'on') {
           document.documentElement.dataset.demo = 'on';
         }
+        var xmas = localStorage.getItem('chae-xmas-mode');
+        document.documentElement.dataset.xmas = xmas === 'off' ? 'off' : 'on';
       } catch (e) {}
     })();
   </script>
@@ -25,6 +27,8 @@
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
+  <canvas id="xmas-snow-canvas" class="xmas-snow-canvas" aria-hidden="true"></canvas>
+
   <button
     type="button"
     class="demo-exit-btn"
@@ -38,7 +42,15 @@
   <header class="site-header" id="site-header">
     <div class="container header-inner">
       <a href="#/" class="brand" aria-label="Chae Akademi Ängelholm Startsida">
-        <img src="assets/chae-logo.png" alt="Chae Taekwondo logotyp" class="brand-logo" width="44" height="44" />
+        <span class="brand-logo-wrap">
+          <img src="assets/chae-logo.png" alt="Chae Taekwondo logotyp" class="brand-logo" width="44" height="44" />
+          <svg class="xmas-santa-hat" viewBox="0 0 48 36" width="28" height="21" aria-hidden="true">
+            <path d="M8 26 C11 10, 26 2, 39 11 C41 12.5, 42 15, 40 17 C36 13, 30 14, 28 26 Z" fill="#c81e1e" />
+            <path d="M35 12 C40 11, 43 16, 41 21" fill="none" stroke="#991b1b" stroke-width="2" stroke-linecap="round" opacity="0.35" />
+            <rect x="4" y="23" width="28" height="7" rx="3.5" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1" />
+            <circle cx="42" cy="18" r="4.5" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1" />
+          </svg>
+        </span>
         <div class="brand-text">
           <span class="brand-title">Chae Akademi</span>
           <span class="brand-sub">Ängelholms Taekwondoklubb</span>
@@ -60,6 +72,16 @@
       </nav>
 
       <div class="header-actions">
+        <button
+          type="button"
+          class="theme-toggle xmas-toggle"
+          id="xmas-toggle"
+          aria-label="Växla jultema"
+          title="Växla jultema (på / av)"
+        >
+          <span aria-hidden="true">❄️</span>
+        </button>
+
         <button
           type="button"
           class="theme-toggle demo-toggle"
@@ -108,6 +130,70 @@
   </main>
 
   <footer class="site-footer">
+    <div class="xmas-footer-scene container" aria-hidden="true">
+      <div class="xmas-footer-greeting">God Jul önskar Chae Taekwondo Ängelholm</div>
+      <svg class="xmas-scene-svg" viewBox="0 0 240 62" width="210" height="54" xmlns="http://www.w3.org/2000/svg">
+        <!-- Snökulle -->
+        <path d="M0 58 Q60 46 125 54 T240 52 L240 62 L0 62 Z" fill="var(--xmas-snow-hill, #e8eef5)" />
+        <!-- Liten julgran vänster -->
+        <polygon points="32,18 19,38 45,38" fill="#166534" />
+        <polygon points="32,27 16,49 48,49" fill="#15803d" />
+        <rect x="29.5" y="49" width="5" height="7" rx="1" fill="#78350f" />
+        <circle cx="32" cy="17" r="2.2" fill="#f59e0b" />
+        <circle cx="27" cy="34" r="1.6" fill="#dc2626" />
+        <circle cx="37" cy="42" r="1.6" fill="#f59e0b" />
+        <circle cx="25" cy="44" r="1.5" fill="#dc2626" />
+
+        <!-- Diskret liten tomte -->
+        <g transform="translate(88, 12)">
+          <!-- Kropp -->
+          <path d="M8 31 C8 22, 28 22, 28 31 L30 43 L6 43 Z" fill="#c81e1e" />
+          <rect x="7" y="34" width="22" height="4" rx="1" fill="#1e293b" />
+          <rect x="15.5" y="33.5" width="5" height="5" rx="1" fill="#f59e0b" />
+          <!-- Huvud & skägg -->
+          <circle cx="18" cy="19" r="7.5" fill="#fde6d2" />
+          <path d="M11 20 C11 29, 25 29, 25 20 C22 23, 14 23, 11 20 Z" fill="#f8fafc" />
+          <circle cx="15.5" cy="17.5" r="1.1" fill="#1e293b" />
+          <circle cx="20.5" cy="17.5" r="1.1" fill="#1e293b" />
+          <circle cx="18" cy="20" r="1.5" fill="#dc2626" opacity="0.65" />
+          <!-- Tomteluva -->
+          <path d="M10 14 C12 4, 24 2, 28 11 L25 14 Z" fill="#c81e1e" />
+          <rect x="9.5" y="12.5" width="17" height="3.8" rx="1.9" fill="#f8fafc" />
+          <circle cx="29" cy="11.5" r="2.6" fill="#f8fafc" />
+        </g>
+
+        <!-- Liten snögubbe -->
+        <g transform="translate(152, 13)">
+          <!-- Kropp & huvud -->
+          <circle cx="16" cy="36" r="10.5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
+          <circle cx="16" cy="21" r="7.5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
+          <!-- Armar (kvistar) -->
+          <path d="M9 29 L2 23 M23 29 L30 23" stroke="#78350f" stroke-width="1.6" stroke-linecap="round" />
+          <!-- Halsduk -->
+          <path d="M9.5 26.5 Q16 29 22.5 26.5" fill="none" stroke="#c81e1e" stroke-width="3.2" stroke-linecap="round" />
+          <path d="M20 27.5 L22.5 34" stroke="#c81e1e" stroke-width="2.6" stroke-linecap="round" />
+          <!-- Ögon, näsa, knappar -->
+          <circle cx="13.5" cy="19.5" r="1.1" fill="#1e293b" />
+          <circle cx="18.5" cy="19.5" r="1.1" fill="#1e293b" />
+          <polygon points="16,21 22.5,22.2 16,23.2" fill="#ea580c" />
+          <circle cx="16" cy="33" r="1.2" fill="#1e293b" />
+          <circle cx="16" cy="38" r="1.2" fill="#1e293b" />
+          <!-- Hatt -->
+          <rect x="9.5" y="13.5" width="13" height="2.4" rx="1" fill="#1e293b" />
+          <rect x="11.5" y="7" width="9" height="7" rx="1" fill="#1e293b" />
+          <rect x="11.5" y="11.8" width="9" height="1.8" fill="#c81e1e" />
+        </g>
+
+        <!-- Liten julgran höger -->
+        <polygon points="208,24 198,40 218,40" fill="#15803d" />
+        <polygon points="208,32 195,50 221,50" fill="#166534" />
+        <rect x="206" y="50" width="4" height="6" rx="1" fill="#78350f" />
+        <circle cx="208" cy="23" r="1.8" fill="#f59e0b" />
+        <circle cx="204" cy="43" r="1.4" fill="#dc2626" />
+        <circle cx="212" cy="38" r="1.4" fill="#f59e0b" />
+      </svg>
+    </div>
+
     <div class="container footer-inner">
       <div class="footer-brand">
         <img src="assets/chae-logo.png" alt="Chae Taekwondo" class="footer-logo" width="36" height="36" />
