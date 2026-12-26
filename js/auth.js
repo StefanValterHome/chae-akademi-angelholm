@@ -828,5 +828,20 @@ export async function downloadPersonFileBlob(storagePath) {
   return data;
 }
 
+/**
+ * Skapar en kortlivad, RLS-skyddad signerad URL för t.ex. videostreaming
+ * inuti en HTML-matchpresentation (aldrig en publik URL).
+ */
+export async function createSignedPersonFileUrl(storagePath, expiresInSeconds = 3600) {
+  if (!supabase || !state.user) {
+    throw new Error('Du måste vara inloggad för att öppna denna fil.');
+  }
+  const { data, error } = await supabase.storage
+    .from('person-files')
+    .createSignedUrl(storagePath, expiresInSeconds);
+  if (error) throw error;
+  return data.signedUrl;
+}
+
 
 

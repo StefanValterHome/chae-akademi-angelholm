@@ -36,7 +36,8 @@ import {
   fetchMyPersonFolders,
   fetchAllPersonFolders,
   linkPersonFolderToUser,
-  downloadPersonFileBlob
+  downloadPersonFileBlob,
+  createSignedPersonFileUrl
 } from './auth.js';
 
 function esc(str = '') {
@@ -327,8 +328,93 @@ function openBlobLightbox(blobUrl, fileName) {
 }
 
 /**
- * Renderar filer från en personmapp grupperade i 3 flikar:
- * Bilder | Dokument | Utvärderingar.
+ * Öppnar en HTML-matchpresentation i en skyddad helskärmsmodal (iframe srcdoc)
+ * och löser ut kortlivade, RLS-skyddade signerade URL:er för eventuella
+ * inbäddade videor/bilder (data-drive-file-id="...").
+ */
+async function openPrivateHtmlPresentation(file, folder) {
+  const blob = await downloadPersonFileBlob(file.storage_path);
+  let html = await blob.text();
+
+  const fileMap = new Map((folder?.files || []).map((f) => [f.drive_file_id, f]));
+  const ids = [...new Set([...html.matchAll(/data-drive-file-id=["']([^"']+)["']/g)].map((m) => m[1]))];
+  const signedMap = new Map();
+
+  await Promise.all(
+    ids.map(async (id) => {
+      const target = fileMap.get(id);
+      if (!target) return;
+      try {
+        const url = await createSignedPersonFileUrl(target.storage_path, 3600);
+        signedMap.set(id, url);
+      } catch (err) {
+        console.warn('Kunde inte skapa signerad URL för', id, err);
+      }
+    })
+  );
+
+  if (signedMap.size) {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(html, 'text/html');
+    doc.querySelectorAll('[data-drive-file-id]').forEach((el) => {
+      const url = signedMap.get(el.getAttribute('data-drive-file-id'));
+      if (!url) return;
+      if (el.tagName === 'VIDEO' || el.tagName === 'IMG' || el.tagName === 'SOURCE') {
+        el.setAttribute('src', url);
+      } else if (el.tagName === 'A') {
+        el.setAttribute('href', url);
+      }
+    });
+    doc.querySelectorAll('video').forEach((v) => {
+      const ph = v.getAttribute('data-video-placeholder-id');
+      if (ph && !v.getAttribute('src')) {
+        const note = v.closest('.video-card')?.querySelector('.video-fallback-note');
+        if (note) note.style.display = 'block';
+      }
+    });
+    html = '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
+  }
+
+  document.getElementById('pf-html-modal')?.remove();
+  const overlay = document.createElement('div');
+  overlay.id = 'pf-html-modal';
+  overlay.style.cssText =
+    'position:fixed; inset:0; z-index:9999; background:rgba(15,23,42,0.88); display:flex; flex-direction:column; padding:12px; gap:10px;';
+
+  overlay.innerHTML = `
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; color:#fff; padding:4px 6px;">
+      <div style="font-weight:700; font-size:0.95rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+        ${esc(file.file_name.replace(/\.html?$/i, '').replace(/_/g, ' '))}
+      </div>
+      <div style="display:flex; gap:8px; flex-shrink:0;">
+        <button type="button" class="btn btn-outline btn-sm" id="pf-html-newtab" style="color:#fff; border-color:rgba(255,255,255,0.4);">Öppna i ny flik</button>
+        <button type="button" class="btn btn-primary btn-sm" id="pf-html-close">Stäng</button>
+      </div>
+    </div>
+    <iframe
+      id="pf-html-frame"
+      sandbox="allow-same-origin allow-scripts"
+      style="flex:1; width:100%; border:none; border-radius:12px; background:#fff;"
+      title="${esc(file.file_name)}"
+    ></iframe>
+  `;
+  document.body.appendChild(overlay);
+  const frame = overlay.querySelector('#pf-html-frame');
+  frame.srcdoc = html;
+
+  const close = () => overlay.remove();
+  overlay.querySelector('#pf-html-close')?.addEventListener('click', close);
+  overlay.querySelector('#pf-html-newtab')?.addEventListener('click', () => {
+    const outBlob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(outBlob);
+    window.open(url, '_blank', 'noopener,noreferrer');
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  });
+}
+
+/**
+ * Renderar filer från en personmapp grupperade i flikar:
+ * Bilder | Dokument | Utvärderingar (HTML per match) | Matchmedia (separata filer, räknas ej som utvärdering).
  * Alla filer hämtas autentiserat via privat Supabase Storage (aldrig publika URL:er).
  */
 function mountPersonFolderFiles(mountEl, folder, { initialGroup = null } = {}) {
@@ -336,18 +422,21 @@ function mountPersonFolderFiles(mountEl, folder, { initialGroup = null } = {}) {
   const groups = {
     images: files.filter((f) => f.file_group === 'images'),
     documents: files.filter((f) => f.file_group === 'documents'),
-    evaluations: files.filter((f) => f.file_group === 'evaluations')
+    evaluations: files.filter((f) => f.file_group === 'evaluations'),
+    evaluation_media: files.filter((f) => f.file_group === 'evaluation_media')
   };
 
   let activeGroup =
     initialGroup ||
-    (groups.images.length
-      ? 'images'
-      : groups.documents.length
-        ? 'documents'
-        : groups.evaluations.length
-          ? 'evaluations'
-          : 'images');
+    (groups.evaluations.length
+      ? 'evaluations'
+      : groups.images.length
+        ? 'images'
+        : groups.documents.length
+          ? 'documents'
+          : groups.evaluation_media.length
+            ? 'evaluation_media'
+            : 'images');
 
   const activeBlobUrls = [];
   const cleanupBlobs = () => {
@@ -357,6 +446,10 @@ function mountPersonFolderFiles(mountEl, folder, { initialGroup = null } = {}) {
   };
 
   async function openPrivateFile(file, downloadOnly = false) {
+    if (!downloadOnly && (file.mime_type === 'text/html' || /\.html?$/i.test(file.file_name))) {
+      await openPrivateHtmlPresentation(file, folder);
+      return;
+    }
     const blob = await downloadPersonFileBlob(file.storage_path);
     const typedBlob = file.mime_type ? new Blob([blob], { type: file.mime_type }) : blob;
     const url = URL.createObjectURL(typedBlob);
@@ -370,6 +463,9 @@ function mountPersonFolderFiles(mountEl, folder, { initialGroup = null } = {}) {
       a.remove();
     } else if (file.mime_type?.startsWith('image/')) {
       openBlobLightbox(url, file.file_name);
+    } else if (file.mime_type?.startsWith('video/')) {
+      const signed = await createSignedPersonFileUrl(file.storage_path, 3600);
+      window.open(signed, '_blank', 'noopener,noreferrer');
     } else {
       window.open(url, '_blank', 'noopener,noreferrer');
     }
@@ -390,6 +486,13 @@ function mountPersonFolderFiles(mountEl, folder, { initialGroup = null } = {}) {
         <button type="button" class="tab-btn ${activeGroup === 'evaluations' ? 'active' : ''}" data-pf-group="evaluations">
           Utvärderingar (${groups.evaluations.length})
         </button>
+        ${
+          groups.evaluation_media.length
+            ? `<button type="button" class="tab-btn ${activeGroup === 'evaluation_media' ? 'active' : ''}" data-pf-group="evaluation_media">
+                Matchmedia (${groups.evaluation_media.length})
+              </button>`
+            : ''
+        }
       </div>
       <div id="pf-group-body"></div>
     `;
@@ -408,7 +511,9 @@ function mountPersonFolderFiles(mountEl, folder, { initialGroup = null } = {}) {
           ? 'Inga bilder i denna mapp ännu.'
           : activeGroup === 'documents'
             ? 'Inga dokument i denna mapp ännu.'
-            : 'Inga utvärderingar i denna mapp ännu.';
+            : activeGroup === 'evaluation_media'
+              ? 'Inga separata matchmedia-filer ännu.'
+              : 'Inga utvärderingar i denna mapp ännu.';
       body.innerHTML = `<p style="color:var(--text-muted); margin:0; font-size:0.9rem;">${emptyText}</p>`;
       return;
     }

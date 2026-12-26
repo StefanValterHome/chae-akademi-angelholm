@@ -38,7 +38,7 @@ create table if not exists public.person_files (
   drive_folder_id text not null references public.person_folders(drive_folder_id) on delete cascade,
   file_name text not null check (char_length(trim(file_name)) > 0),
   mime_type text not null,
-  file_group text not null check (file_group in ('images', 'documents', 'evaluations')),
+  file_group text not null check (file_group in ('images', 'documents', 'evaluations', 'evaluation_media')),
   relative_path text not null,
   storage_path text not null unique,
   size_bytes bigint not null default 0 check (size_bytes >= 0),

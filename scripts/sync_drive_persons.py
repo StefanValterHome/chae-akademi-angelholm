@@ -112,11 +112,34 @@ def is_sensitive_gdpr_file(filename, rel_path, file_id=""):
     )
 
 
-def classify_group(mime_type, rel_path):
+def is_skipped_sync_file(filename, mime_type=""):
+    """Markdown (.md) masterloggar sparas endast i Google Drive – aldrig online."""
+    low = (filename or "").lower()
+    return low.endswith(".md") or (mime_type or "").lower() == "text/markdown"
+
+
+def classify_group(mime_type, rel_path, filename=""):
     parts = [p.lower() for p in rel_path.split("/")[:-1]]
+    low_name = (filename or rel_path.split("/")[-1]).lower()
+    low_mime = (mime_type or "").lower()
+
+    # Separat mediafolder bredvid Utvärdering räknas inte som del i utvärderingar
+    if any(
+        p.startswith("utvärdering_media")
+        or p.startswith("utvardering_media")
+        or p.startswith("matchmedia")
+        or p.startswith("matchfiler")
+        for p in parts
+    ):
+        return "evaluation_media"
+
+    # Inuti Utvärdering*: endast HTML-presentationer räknas som 'evaluations'
     if any(p.startswith("utvärdering") or p.startswith("utvardering") for p in parts):
-        return "evaluations"
-    if mime_type.startswith("image/"):
+        if low_mime == "text/html" or low_name.endswith(".html") or low_name.endswith(".htm"):
+            return "evaluations"
+        return "evaluation_media"
+
+    if low_mime.startswith("image/"):
         return "images"
     return "documents"
 
@@ -190,7 +213,7 @@ def main():
     # 2. Walk each folder, filter GDPR/archived, upload to Storage, upsert person_files
     skipped_gdpr = []
     uploaded_count = 0
-    group_counts = {"images": 0, "documents": 0, "evaluations": 0}
+    group_counts = {"images": 0, "documents": 0, "evaluations": 0, "evaluation_media": 0}
     all_synced_file_ids = set()
 
     with tempfile.TemporaryDirectory(prefix="chae_drive_sync_") as tmpdir:
@@ -212,6 +235,8 @@ def main():
                         if is_sensitive_gdpr_file(nm, rel, it["id"]):
                             skipped_gdpr.append(f"{fname}/{rel}")
                             continue
+                        if is_skipped_sync_file(nm, mt):
+                            continue
                         discovered.append(
                             {
                                 "drive_file_id": it["id"],
@@ -230,7 +255,7 @@ def main():
                 orig_name = f["file_name"]
                 orig_mime = f["mime_type"]
                 rel_path = f["relative_path"]
-                group = classify_group(orig_mime, rel_path)
+                group = classify_group(orig_mime, rel_path, orig_name)
 
                 if orig_mime in GOOGLE_EXPORT_MAP:
                     exp_fmt, target_mime = GOOGLE_EXPORT_MAP[orig_mime]
