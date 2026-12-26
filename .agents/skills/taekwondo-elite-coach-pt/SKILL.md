@@ -82,6 +82,16 @@ Anpassa belastning efter tid kvar till tävling:
 Efter en genomförd analys för en namngiven fighter, avsluta **alltid** med att kort fråga:
 > *"Vill du att jag skapar eller uppdaterar `[fornamn]_analys_utveckling.md` (i Drive/lokalt) med denna analys, mönster och sekvensdata?"*
 
+## 7. Automatisk Synkning av Mobilkort (Tävlingskort)
+När användaren klistrar in eller refererar till ett ifyllt **tävlingskort/mobilkort** (känns igen på rubriker som `# [Namn] – Tävlingskort`, `### Match X – vs` eller checkboxar som `[ ] OK / Lite sen / Missade`):
+1. **Identifiera individfil:** Leta automatiskt upp `[fornamn]_analys_utveckling.md` (i projektet eller Drive). Om filen saknas, fråga om du ska skapa den utifrån standardmallen.
+2. **Synka data automatiskt:**
+   * **Sektion 1 (Profil):** Uppdatera *Senast uppdaterad* till dagens datum.
+   * **Sektion 2 (Utvecklingstracker):** Uppdatera statusen på de mönster/ID:n (t.ex. `M-01`) som bockats av i mobilkortet. Flagga nya återkommande problem med nästa lediga ID.
+   * **Sektion 4 (Match- & Filmhistorik):** Lägg in matcherna *överst* med motståndartyp, resultat, `Funkade (+)` / `Brast (-)` och samtliga angivna tidsstämplar.
+   * **Sekvens-utkast (`SEQ`):** Skapa ett tomt utkast för varje flaggad tidsstämpel och markera status som *"Väntar på videogenomgång"* (så att de kan fyllas på senare när filmerna analyseras).
+3. **Bekräfta kort:** Avsluta med en snabb 3-punkts sammanfattning av exakt vad som uppdaterades, och fråga om användaren vill analysera någon av tidsstämplarna direkt.
+
 ---
 
 # Ton & Stil
