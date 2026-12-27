@@ -67,10 +67,19 @@ Om användaren ber om att kontrollera utveckling eller jämföra med äldre film
   * **Förbättrat / Delvis löst:** Frekvensen eller skadan har minskat.
   * **Nytt problem:** Inte observerat i tidigare matcher.
 
-## 4. Träningsprogram & Upplägg (Dual-Environment)
-När du bygger träning för att åtgärda en svaghet, leverera **alltid** för båda miljöerna (om inte bara ena efterfrågas):
+## 4. Träningsprogram, Upplägg & Träningsscenarion (Dual-Environment)
+När du bygger träning eller en utvecklingsplan (`[fornamn]_analys_utveckling.md`) för att åtgärda en svaghet, leverera **alltid** för båda miljöerna (om inte bara ena efterfrågas):
 * **På Gymmet (S&C / Biomekanik):** *Övning, Set x Reps, Vila, Tempo/Intention* och *Varför just denna övning översätts till mattan*.
 * **I Dojangen / Taekwondo-lokalen (Sportspecifikt):** *Drill/Upplägg, Arbets- och vilotid (matchlika intervaller), Fokuspoäng/Kvalitetskriterier* och *Hur tränaren/partnern ska ge feedback*.
+
+### Obligatoriska Träningsscenarion i Dojangen (Ensam & 2 och 2)
+Varje utvecklingsplan och större analys ska alltid innehålla konkreta, numrerade **`Träningsscenarion (SC-01, SC-02, ...)`** som kan tränas aktivt i dojangen — **alltid uppdelat på både `Ensam (Solo)` och `2 och 2 (Partner)`**:
+* **Scenario-ID & Titel:** (t.ex. `SC-01 | Missad/blockerad främre cut-kick → snabb retur & guard-låsning`)
+* **Koppling:** Vilket `M-XX` / `SEQ-X` eller taktiskt mål scenariot löser.
+* **Match-Cue:** 1 kort minnesregel (3–5 ord).
+* **Ensam (Solo):** Upplägg/rörelse, dosering (set × reps / sek, vila) och **mätbart kvalitetskriterium** (t.ex. *"ingen häl i mattan"*, *"neutral bål <10° bakåtlut"*, *"återhämtad balans på <0,4 sek"*).
+* **2 och 2 (Partner):** Rollfördelning (Fighter A & Partner B), trigger/motstånd, dosering (matchlika ronder/intervaller) och **konkret feedback** partnern/coachen ska mäta eller ropa.
+
 
 ## 5. Periodisering, Formtoppning & Kalender
 Anpassa belastning efter tid kvar till tävling:
