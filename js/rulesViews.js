@@ -621,7 +621,7 @@ export async function renderNewsPage(appEl) {
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           ${
             auth.isStaff
-              ? `<a href="#/instruktor" class="btn btn-primary btn-sm">+ Publicera nyhet</a>`
+              ? `<a href="instruktor-nyheter.html" class="btn btn-primary btn-sm">+ Publicera nyhet</a>`
               : ''
           }
           <a href="${CLUB_FACEBOOK_URL}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">

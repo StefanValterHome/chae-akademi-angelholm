@@ -56,11 +56,11 @@ function renderAuthNav() {
   if (!navAuthSlot) return;
   const auth = getAuthState();
   if (!auth.isLoggedIn) {
-    navAuthSlot.innerHTML = `<a href="#/konto" class="nav-link" data-route="konto">Logga in</a>`;
+    navAuthSlot.innerHTML = `<a href="mina-sidor.html" class="nav-link" data-route="konto">Logga in</a>`;
   } else {
     navAuthSlot.innerHTML = `
-      ${auth.isStaff ? `<a href="#/instruktor" class="nav-link" data-route="instruktor">Instruktör</a>` : ''}
-      <a href="#/konto" class="nav-link" data-route="konto">Mina sidor</a>
+      ${auth.isStaff ? `<a href="instruktor.html" class="nav-link" data-route="instruktor">Instruktör</a>` : ''}
+      <a href="mina-sidor.html" class="nav-link" data-route="konto">Mina sidor</a>
     `;
   }
 }
@@ -1039,7 +1039,7 @@ function renderAssignedExamsSection(customExams, auth, allTags = [], completedMa
           <h2>Skapade graderingsprov</h2>
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
             <span class="grade-badge">${activeExams.length} aktiva · ${inactiveExams.length} avstängda</span>
-            <a href="#/instruktor?tab=create-exam" class="btn btn-outline btn-sm">+ Skapa nytt prov</a>
+            <a href="instruktor-prov.html" class="btn btn-outline btn-sm">+ Skapa nytt prov</a>
           </div>
         </div>
         <p style="font-size:0.86rem; color:var(--text-secondary); margin:0 0 14px;">
@@ -1377,7 +1377,7 @@ async function renderExamPage(params) {
               <p>Inloggad som <strong>${esc(displayName)}</strong>. Här ser du de graderingsprov din instruktör gett dig tillgång till.</p>
             </div>
             <div style="display:flex; gap:10px; flex-wrap:wrap;">
-              <a href="#/konto" class="btn btn-outline btn-sm">Mina sparade prov</a>
+              <a href="mina-prov.html" class="btn btn-outline btn-sm">Mina sparade prov</a>
             </div>
           </div>
           <div id="quiz-container">
@@ -1414,7 +1414,7 @@ async function renderExamPage(params) {
             </div>
             <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:16px;">
               <a href="#/quiz" class="btn btn-primary btn-sm">Öva i Quizcenter</a>
-              <a href="#/konto" class="btn btn-outline btn-sm">Mitt konto</a>
+              <a href="mina-sidor.html" class="btn btn-outline btn-sm">Mina sidor</a>
             </div>
           </div>
         </div>
@@ -1494,7 +1494,7 @@ async function renderExamPage(params) {
             <strong style="font-size:0.94rem;">Standardprov – Avancerad nivå (4 Gup – 1 Gup): Valbara externa källor</strong>
             ${
               auth.isStaff
-                ? `<a href="#/instruktor?tab=create-exam" style="font-size:0.83rem; font-weight:600; color:var(--accent-blue);">Skapa graderingsprov →</a>`
+                ? `<a href="instruktor-prov.html" style="font-size:0.83rem; font-weight:600; color:var(--accent-blue);">Skapa graderingsprov →</a>`
                 : ''
             }
           </div>
@@ -2497,11 +2497,18 @@ function router() {
   } else if (segments[0] === 'gradering') {
     renderGradingInfoPage();
   } else if (segments[0] === 'konto') {
-    setActiveNav('konto');
-    renderAccountPage(appEl);
+    window.location.replace('mina-sidor.html');
+    return;
   } else if (segments[0] === 'instruktor') {
-    setActiveNav('instruktor');
-    renderInstructorPage(appEl);
+    const tabMap = {
+      results: 'instruktor.html',
+      users: 'instruktor-anvandare.html',
+      folders: 'instruktor-mappar.html',
+      'create-exam': 'instruktor-prov.html',
+      news: 'instruktor-nyheter.html'
+    };
+    window.location.replace(tabMap[params.get('tab')] || 'instruktor.html');
+    return;
   } else {
     renderNotFound();
   }
@@ -2675,8 +2682,7 @@ onAuthChange((auth) => {
     window.location.hash.includes('refresh_token=');
 
   if (auth.isLoggedIn && hasOAuthParams) {
-    window.history.replaceState({}, document.title, `${window.location.origin}/#/konto`);
-    router();
+    window.location.replace('mina-sidor.html');
     return;
   }
 

@@ -5,6 +5,7 @@
 import { GRADES, PROFILE_GRADES } from '../data/grades.js';
 import { formatShortDate } from './quizEngine.js';
 import { GOOGLE_CLIENT_ID } from './supabaseConfig.js';
+import { renderAccountSubNav, renderInstructorSubNav } from './pageShell.js';
 import {
   getAuthState,
   signInWithEmail,
@@ -637,12 +638,20 @@ function mountPersonFolderFiles(mountEl, folder, { initialGroup = null } = {}) {
 }
 
 /**
- * Vy: Mitt konto & Mina sparade graderingsprov (#/konto)
+ * Vy: Mina sidor – uppdelad i riktiga separata HTML-sidor:
+ *   - 'profile' -> mina-sidor.html (Mina uppgifter + snabblänkar)
+ *   - 'files'   -> mina-filer.html (Mina filer & utvärderingar)
+ *   - 'exams'   -> mina-prov.html  (Mina sparade graderingsprov)
  */
-export async function renderAccountPage(appEl) {
+export async function renderAccountPage(appEl, section = 'profile') {
   setNoIndexMeta(true);
   const auth = getAuthState();
-  document.title = 'Mina sidor – Chae Akademi Ängelholm';
+  const pageTitleMap = {
+    profile: 'Mina sidor – Chae Akademi Ängelholm',
+    files: 'Mina filer & utvärderingar – Chae Akademi Ängelholm',
+    exams: 'Mina provresultat – Chae Akademi Ängelholm'
+  };
+  document.title = pageTitleMap[section] || pageTitleMap.profile;
 
   if (auth.loading) {
     appEl.innerHTML = `<div class="container loading-state"><p>Kontrollerar inloggning…</p></div>`;
@@ -660,7 +669,7 @@ export async function renderAccountPage(appEl) {
       </div>
     `;
     renderAuthCard(document.getElementById('account-auth-mount'), {
-      onSuccess: () => renderAccountPage(appEl)
+      onSuccess: () => renderAccountPage(appEl, section)
     });
     return;
   }
@@ -677,87 +686,46 @@ export async function renderAccountPage(appEl) {
           </p>
         </div>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          ${auth.isStaff ? `<a href="#/instruktor" class="btn btn-primary btn-sm">Öppna Instruktörsvy</a>` : ''}
-          <a href="#/prov" class="btn btn-secondary btn-sm">Gör Graderingsprov</a>
+          ${auth.isStaff ? `<a href="instruktor.html" class="btn btn-primary btn-sm">Öppna Instruktörsvy</a>` : ''}
+          <a href="index.html#/prov" class="btn btn-secondary btn-sm">Gör Graderingsprov</a>
           <button type="button" class="btn btn-outline btn-sm" id="logout-btn">Logga ut</button>
         </div>
       </div>
 
-      <div class="detail-grid">
-        <section class="panel">
-          <div class="panel-header">
-            <h2>Mina uppgifter</h2>
-          </div>
-          <div id="profile-msg"></div>
-          <form id="profile-form" class="form-grid" style="margin-bottom:0; align-items:end;">
-            <div class="form-group">
-              <label for="prof-name">För- och efternamn</label>
-              <input type="text" id="prof-name" class="form-input" value="${esc(profile.full_name || '')}" required />
-            </div>
-            <div class="form-group">
-              <label for="prof-grade">Nuvarande / nästa grad</label>
-              <select id="prof-grade" class="form-select">
-                ${PROFILE_GRADES.map(
-                  (g) =>
-                    `<option value="${esc(g.id)}" ${g.id === profile.current_grade ? 'selected' : ''}>${esc(g.code)} – ${esc(g.name)}</option>`
-                ).join('')}
-              </select>
-            </div>
-            <div class="form-group">
-              <button type="submit" class="btn btn-primary" style="width:100%;">Spara ändringar</button>
-            </div>
-          </form>
-        </section>
+      ${renderAccountSubNav(section)}
 
-        <section class="panel" id="my-files-section">
-          <div class="panel-header">
-            <div>
-              <h2>Mina filer &amp; utvärderingar</h2>
-              <p style="margin:4px 0 0; font-size:0.84rem; color:var(--text-secondary);">
-                Dina personliga bilder, dokument och utvärderingar från klubben – skyddade och endast synliga för dig och dina instruktörer.
-              </p>
-            </div>
-            <span class="source-badge source-club">Privat · Skyddad</span>
-          </div>
-          <div id="my-files-mount"><p style="color:var(--text-muted); margin:0;">Hämtar dina filer…</p></div>
-        </section>
-
-        <section class="panel">
-          <div class="panel-header">
-            <h2>Mina sparade graderingsprov</h2>
-          </div>
-          <div id="my-exams-mount"><p style="color:var(--text-muted);">Hämtar dina resultat…</p></div>
-        </section>
-      </div>
+      <div id="account-section-mount"></div>
     </div>
   `;
 
   document.getElementById('logout-btn').addEventListener('click', async () => {
     await signOut();
-    window.location.hash = '#/';
+    window.location.href = 'index.html#/';
   });
 
-  document.getElementById('profile-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const msgEl = document.getElementById('profile-msg');
-    try {
-      await updateOwnProfile({
-        fullName: document.getElementById('prof-name').value,
-        currentGrade: document.getElementById('prof-grade').value
-      });
-      msgEl.innerHTML = `<div class="alert-box success">Dina uppgifter sparades!</div>`;
-    } catch (err) {
-      msgEl.innerHTML = `<div class="alert-box error">${esc(err.message)}</div>`;
-    }
-  });
+  const sectionMount = document.getElementById('account-section-mount');
+  if (!sectionMount) return;
 
-  const [results, myFolders] = await Promise.all([
-    fetchMyExamResults(),
-    fetchMyPersonFolders()
-  ]);
+  if (section === 'files') {
+    sectionMount.innerHTML = `
+      <section class="panel" id="my-files-section">
+        <div class="panel-header">
+          <div>
+            <h2>Mina filer &amp; utvärderingar</h2>
+            <p style="margin:4px 0 0; font-size:0.84rem; color:var(--text-secondary);">
+              Dina personliga bilder, dokument, utvärderingar och matchmedia från klubben – skyddade och endast synliga för dig och dina instruktörer.
+            </p>
+          </div>
+          <span class="source-badge source-club">Privat · Skyddad</span>
+        </div>
+        <div id="my-files-mount"><p style="color:var(--text-muted); margin:0;">Hämtar dina filer…</p></div>
+      </section>
+    `;
 
-  const filesMount = document.getElementById('my-files-mount');
-  if (filesMount) {
+    const myFolders = await fetchMyPersonFolders();
+    const filesMount = document.getElementById('my-files-mount');
+    if (!filesMount) return;
+
     if (!myFolders.length) {
       filesMount.innerHTML = `
         <p style="color:var(--text-secondary); margin:0; font-size:0.9rem;">
@@ -781,59 +749,141 @@ export async function renderAccountPage(appEl) {
         mountPersonFolderFiles(document.getElementById(`my-folder-slot-${idx}`), folder);
       });
     }
+    return;
   }
 
-  const mount = document.getElementById('my-exams-mount');
-  if (!mount) return;
+  if (section === 'exams') {
+    sectionMount.innerHTML = `
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Mina sparade graderingsprov</h2>
+          <a href="index.html#/prov" class="btn btn-primary btn-sm">+ Nytt graderingsprov</a>
+        </div>
+        <div id="my-exams-mount"><p style="color:var(--text-muted);">Hämtar dina resultat…</p></div>
+      </section>
+    `;
 
-  if (!results.length) {
+    const results = await fetchMyExamResults();
+    const mount = document.getElementById('my-exams-mount');
+    if (!mount) return;
+
+    if (!results.length) {
+      mount.innerHTML = `
+        <p style="color:var(--text-secondary); margin:0;">
+          Du har inte lämnat in något graderingsprov än.
+          <a href="index.html#/prov" style="color:var(--accent-blue); font-weight:600;">Starta ditt första prov →</a>
+        </p>
+      `;
+      return;
+    }
+
     mount.innerHTML = `
-      <p style="color:var(--text-secondary); margin:0;">
-        Du har inte lämnat in något graderingsprov än.
-        <a href="#/prov" style="color:var(--accent-blue); font-weight:600;">Starta ditt första prov →</a>
-      </p>
+      <div style="overflow-x:auto;">
+        <table class="term-table">
+          <thead>
+            <tr>
+              <th>Grad</th>
+              <th>Resultat</th>
+              <th>Status</th>
+              <th>Datum</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${results
+              .map(
+                (r) => `
+              <tr>
+                <td class="term-ko">
+                  ${r.exam_name ? `<strong>${esc(r.exam_name)}</strong><br /><span style="font-size:0.8rem; color:var(--text-muted); font-weight:500;">${esc(r.grade_code)} – ${esc(r.grade_name)}</span>` : `${esc(r.grade_code)} – ${esc(r.grade_name)}`}
+                </td>
+                <td>${r.score} / ${r.total} (${r.percent} %)</td>
+                <td><span class="score-pill ${r.passed ? 'pass' : 'fail'}">${r.passed ? 'GODKÄND' : 'EJ GODKÄND'}</span></td>
+                <td style="color:var(--text-muted);">${esc(formatShortDate(r.created_at))}</td>
+              </tr>
+            `
+              )
+              .join('')}
+          </tbody>
+        </table>
+      </div>
     `;
     return;
   }
 
-  mount.innerHTML = `
-    <div style="overflow-x:auto;">
-      <table class="term-table">
-        <thead>
-          <tr>
-            <th>Grad</th>
-            <th>Resultat</th>
-            <th>Status</th>
-            <th>Datum</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${results
-            .map(
-              (r) => `
-            <tr>
-              <td class="term-ko">
-                ${r.exam_name ? `<strong>${esc(r.exam_name)}</strong><br /><span style="font-size:0.8rem; color:var(--text-muted); font-weight:500;">${esc(r.grade_code)} – ${esc(r.grade_name)}</span>` : `${esc(r.grade_code)} – ${esc(r.grade_name)}`}
-              </td>
-              <td>${r.score} / ${r.total} (${r.percent} %)</td>
-              <td><span class="score-pill ${r.passed ? 'pass' : 'fail'}">${r.passed ? 'GODKÄND' : 'EJ GODKÄND'}</span></td>
-              <td style="color:var(--text-muted);">${esc(formatShortDate(r.created_at))}</td>
-            </tr>
-          `
-            )
-            .join('')}
-        </tbody>
-      </table>
+  // Standard: 'profile' (mina-sidor.html)
+  sectionMount.innerHTML = `
+    <div class="detail-grid" style="margin-top:0;">
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Mina uppgifter</h2>
+        </div>
+        <div id="profile-msg"></div>
+        <form id="profile-form" class="form-grid" style="margin-bottom:0; align-items:end;">
+          <div class="form-group">
+            <label for="prof-name">För- och efternamn</label>
+            <input type="text" id="prof-name" class="form-input" value="${esc(profile.full_name || '')}" required />
+          </div>
+          <div class="form-group">
+            <label for="prof-grade">Nuvarande / nästa grad</label>
+            <select id="prof-grade" class="form-select">
+              ${PROFILE_GRADES.map(
+                (g) =>
+                  `<option value="${esc(g.id)}" ${g.id === profile.current_grade ? 'selected' : ''}>${esc(g.code)} – ${esc(g.name)}</option>`
+              ).join('')}
+            </select>
+          </div>
+          <div class="form-group">
+            <button type="submit" class="btn btn-primary" style="width:100%;">Spara ändringar</button>
+          </div>
+        </form>
+      </section>
+
+      <div class="quick-grid">
+        <a href="mina-filer.html" class="panel" style="display:flex; flex-direction:column; gap:6px;">
+          <strong style="font-family:var(--font-display); font-size:1.06rem;">Mina filer &amp; utvärderingar →</strong>
+          <span style="font-size:0.88rem; color:var(--text-secondary);">Se dina privata bilder, dokument, matchutvärderingar och matchmedia.</span>
+        </a>
+        <a href="mina-prov.html" class="panel" style="display:flex; flex-direction:column; gap:6px;">
+          <strong style="font-family:var(--font-display); font-size:1.06rem;">Mina provresultat →</strong>
+          <span style="font-size:0.88rem; color:var(--text-secondary);">Visa historik över alla dina sparade och godkända graderingsprov.</span>
+        </a>
+      </div>
     </div>
   `;
+
+  document.getElementById('profile-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msgEl = document.getElementById('profile-msg');
+    try {
+      await updateOwnProfile({
+        fullName: document.getElementById('prof-name').value,
+        currentGrade: document.getElementById('prof-grade').value
+      });
+      msgEl.innerHTML = `<div class="alert-box success">Dina uppgifter sparades!</div>`;
+    } catch (err) {
+      msgEl.innerHTML = `<div class="alert-box error">${esc(err.message)}</div>`;
+    }
+  });
 }
 
 /**
- * Vy: Instruktörsvy (#/instruktor) – Provresultat + Rollhantering för Stefan (Admin)
+ * Vy: Instruktörsvy – uppdelad i riktiga separata HTML-sidor:
+ *   - 'results'     -> instruktor.html
+ *   - 'users'       -> instruktor-anvandare.html
+ *   - 'folders'     -> instruktor-mappar.html
+ *   - 'create-exam' -> instruktor-prov.html
+ *   - 'news'        -> instruktor-nyheter.html
  */
-export async function renderInstructorPage(appEl) {
+export async function renderInstructorPage(appEl, section = null) {
   const auth = getAuthState();
-  document.title = 'Instruktörsvy – Chae Akademi Ängelholm';
+  const titleBySection = {
+    results: 'Alla provresultat – Instruktör – Chae Akademi',
+    users: 'Användare & roller – Instruktör – Chae Akademi',
+    folders: 'Personmappar – Instruktör – Chae Akademi',
+    'create-exam': 'Skapa graderingsprov – Instruktör – Chae Akademi',
+    news: 'Klubbnyheter – Instruktör – Chae Akademi'
+  };
+  document.title = titleBySection[section] || 'Instruktörsvy – Chae Akademi Ängelholm';
 
   if (auth.loading) {
     appEl.innerHTML = `<div class="container loading-state"><p>Kontrollerar behörighet…</p></div>`;
@@ -852,7 +902,7 @@ export async function renderInstructorPage(appEl) {
     `;
     renderAuthCard(document.getElementById('inst-auth-mount'), {
       heading: 'Logga in som instruktör',
-      onSuccess: () => renderInstructorPage(appEl)
+      onSuccess: () => renderInstructorPage(appEl, section)
     });
     return;
   }
@@ -862,7 +912,7 @@ export async function renderInstructorPage(appEl) {
       <div class="container loading-state">
         <h2>Endast för instruktörer</h2>
         <p style="color:var(--text-secondary);">Ditt konto har rollen <strong>Elev</strong>. Kontakta Huvudinstruktör Stefan om du ska ha instruktörsbehörighet.</p>
-        <p><a href="#/prov" class="btn btn-primary" style="margin-top:12px;">Gå till Graderingsprov</a></p>
+        <p><a href="index.html#/prov" class="btn btn-primary" style="margin-top:12px;">Gå till Graderingsprov</a></p>
       </div>
     `;
     return;
@@ -873,10 +923,10 @@ export async function renderInstructorPage(appEl) {
   const hashQuery = window.location.hash.includes('?')
     ? new URLSearchParams(window.location.hash.split('?')[1])
     : new URLSearchParams();
-  const requestedTab = hashQuery.get('tab');
+  const requestedTab = section || hashQuery.get('tab');
   let activeTab = ['results', 'users', 'folders', 'news', 'create-exam'].includes(requestedTab)
     ? requestedTab
-    : 'results'; // 'results' | 'users' | 'folders' | 'news' | 'create-exam'
+    : 'results';
   let allResults = [];
   let allProfiles = [];
   let danSettings = {};
@@ -891,11 +941,39 @@ export async function renderInstructorPage(appEl) {
   let editingExamId = null;
   let createExamSubTab = 'exams'; // 'exams' | 'tags' | 'dan'
 
+  const headerTextBySection = {
+    results: {
+      title: 'Alla provresultat',
+      desc: 'Översikt över alla elevers genomförda graderingsprov och statistik.'
+    },
+    users: {
+      title: auth.isAdmin ? 'Användare & roller' : 'Registrerade elever',
+      desc: auth.isAdmin
+        ? 'Hantera medlemskonton, godkänn elever och utse instruktörer.'
+        : 'Översikt över klubbens registrerade elever.'
+    },
+    folders: {
+      title: 'Personmappar',
+      desc: auth.isAdmin
+        ? 'Visa alla mappar från Google Drive och koppla dem mot inloggade användarkonton.'
+        : 'Visa bilder, dokument, utvärderingar och matchmedia för klubbens elever.'
+    },
+    'create-exam': {
+      title: 'Skapa graderingsprov',
+      desc: 'Skapa anpassade graderingsprov, hantera elevtaggar och ställ in fasta Dan-prov (1–3 Dan).'
+    },
+    news: {
+      title: 'Klubbnyheter',
+      desc: 'Publicera och hantera nyheter som visas på nyhetssidan.'
+    }
+  };
+  const headerInfo = headerTextBySection[activeTab] || headerTextBySection.results;
+
   appEl.innerHTML = `
     <div class="container">
       <div class="page-header">
-        <h1>Instruktörsvy</h1>
-        <p>Översikt över alla elevers graderingsprov, personmappar, klubbnyheter, elevtaggar${auth.isAdmin ? ', rollhantering' : ''} samt skapa graderingsprov.</p>
+        <h1>${esc(headerInfo.title)}</h1>
+        <p>${esc(headerInfo.desc)}</p>
       </div>
       <div id="instructor-body"><p style="color:var(--text-muted);">Laddar data…</p></div>
     </div>
@@ -952,54 +1030,46 @@ export async function renderInstructorPage(appEl) {
     const staffCount = allProfiles.filter((p) => p.role === 'instructor' || p.role === 'admin').length;
 
     body.innerHTML = `
-      <div class="staff-stats">
-        <div class="staff-stat-card">
-          <strong>${allResults.length}</strong>
-          <span>Genomförda prov</span>
+      ${
+        activeTab === 'results'
+          ? `
+        <div class="staff-stats">
+          <div class="staff-stat-card">
+            <strong>${allResults.length}</strong>
+            <span>Genomförda prov</span>
+          </div>
+          <div class="staff-stat-card">
+            <strong>${passedCount}</strong>
+            <span>Godkända prov (≥ 70 %)</span>
+          </div>
+          <div class="staff-stat-card">
+            <strong>${passRate} %</strong>
+            <span>Godkänd-andel</span>
+          </div>
+          <div class="staff-stat-card">
+            <strong>${allProfiles.length}</strong>
+            <span>Registrerade konton (${staffCount} instruktörer)</span>
+          </div>
         </div>
-        <div class="staff-stat-card">
-          <strong>${passedCount}</strong>
-          <span>Godkända prov (≥ 70 %)</span>
-        </div>
-        <div class="staff-stat-card">
-          <strong>${passRate} %</strong>
-          <span>Godkänd-andel</span>
-        </div>
-        <div class="staff-stat-card">
-          <strong>${allProfiles.length}</strong>
-          <span>Registrerade konton (${staffCount} instruktörer)</span>
-        </div>
-      </div>
+      `
+          : ''
+      }
 
       ${notice ? `<div class="alert-box ${esc(notice.type)}">${esc(notice.text)}</div>` : ''}
 
-      <div class="tab-strip">
-        <button type="button" class="tab-btn ${activeTab === 'results' ? 'active' : ''}" data-inst-tab="results">
-          Alla provresultat (${allResults.length})
-        </button>
-        <button type="button" class="tab-btn ${activeTab === 'users' ? 'active' : ''}" data-inst-tab="users">
-          ${auth.isAdmin ? 'Administrera instruktörer & elever' : 'Registrerade elever'} (${allProfiles.length})
-        </button>
-        <button type="button" class="tab-btn ${activeTab === 'folders' ? 'active' : ''}" data-inst-tab="folders">
-          Personmappar (${allPersonFolders.length})
-        </button>
-        <button type="button" class="tab-btn ${activeTab === 'news' ? 'active' : ''}" data-inst-tab="news">
-          Nyheter (${clubNewsState.items.length})
-        </button>
-        <button type="button" class="tab-btn ${activeTab === 'create-exam' ? 'active' : ''}" data-inst-tab="create-exam">
-          Skapa graderingsprov${customExams.length ? ` (${customExams.length})` : ''}
-        </button>
-      </div>
+      ${renderInstructorSubNav(activeTab, {
+        isAdmin: auth.isAdmin,
+        counts: {
+          results: allResults.length,
+          users: allProfiles.length,
+          folders: allPersonFolders.length,
+          exams: customExams.length,
+          news: clubNewsState.items.length
+        }
+      })}
 
       <div id="inst-tab-content"></div>
     `;
-
-    body.querySelectorAll('[data-inst-tab]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        activeTab = btn.dataset.instTab;
-        renderBody();
-      });
-    });
 
     if (activeTab === 'results') {
       renderResultsTab();

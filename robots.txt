@@ -1,3 +1,11 @@
 User-agent: *
 Disallow: /scripts/
 Disallow: /supabase/
+Disallow: /mina-sidor.html
+Disallow: /mina-filer.html
+Disallow: /mina-prov.html
+Disallow: /instruktor.html
+Disallow: /instruktor-anvandare.html
+Disallow: /instruktor-mappar.html
+Disallow: /instruktor-prov.html
+Disallow: /instruktor-nyheter.html

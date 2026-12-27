@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <title>Mina filer &amp; utvärderingar – Chae Akademi Ängelholm</title>
+  <link rel="icon" type="image/png" href="assets/chae-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('chae-theme');
+        document.documentElement.dataset.theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.dataset.xmas = localStorage.getItem('chae-xmas-mode') === 'off' ? 'off' : 'on';
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body data-page="account-files">
+  <div id="shell-header"></div>
+  <main id="app" class="app-main" tabindex="-1">
+    <div class="container loading-state"><p>Laddar dina filer &amp; utvärderingar…</p></div>
+  </main>
+  <div id="shell-footer"></div>
+  <script type="module" src="js/loggedInPage.js"></script>
+</body>
+</html>
