@@ -32,6 +32,7 @@ DRIVE_ROOT_ID = "1CWwCuMxp8imfzHN7-ZbrMhJOviCrDrNn"  # "Personer"
 BUCKET = "person-files"
 
 SKIP_ROOT_FOLDERS = {
+    "gamla",
     "old",
     "old card",
     "card 2021",
