@@ -21,6 +21,7 @@ create table if not exists public.profiles (
   current_grade text not null default '9-5-gup',
   role text not null default 'user'
     check (role in ('user', 'member', 'senior', 'instructor', 'admin')),
+  org_group text not null default 'Chae Akademi',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );

@@ -299,7 +299,8 @@ export async function fetchAllProfiles() {
   if (!supabase || !getAuthState().isStaff) return [];
   const { data, error } = await supabase
     .from('profiles')
-    .select('id, email, full_name, current_grade, role, created_at')
+    .select('id, email, full_name, current_grade, role, org_group, created_at')
+    .in('org_group', ['Chae Akademi', 'Båda'])
     .order('created_at', { ascending: false });
   if (error) {
     console.error('Kunde inte hämta användare:', error.message);
