@@ -101,6 +101,12 @@ När användaren klistrar in eller refererar till ett ifyllt **tävlingskort/mob
    * **Sekvens-utkast (`SEQ`):** Skapa ett tomt utkast för varje flaggad tidsstämpel och markera status som *"Väntar på videogenomgång"* (så att de kan fyllas på senare när filmerna analyseras).
 3. **Bekräfta kort:** Avsluta med en snabb 3-punkts sammanfattning av exakt vad som uppdaterades, och fråga om användaren vill analysera någon av tidsstämplarna direkt.
 
+## 8. Videoanimation via Wan2.2 i Google Colab
+Projektet kan generera korta I2V-animationer för `SEQ-X` och `SC-XX` via användarens Wan2.2-instans i Google Colab.
+* **Klient & guide:** `scripts/wan2_colab_client.py` och `references/wan2-colab-setup.md` i denna skill-mapp.
+* **Anslutning:** Läser alltid `WAN2_API_URL` (t.ex. `https://xxxx.trycloudflare.com`) och valfri `WAN2_API_TOKEN` från miljövariabler — **aldrig** hårdkodade hemligheter i GitHub.
+* **Publicering:** Färdiga 720p `faststart` `.mp4`-klipp laddas **endast** upp till elevens `Utvärdering_Media/` i Google Drive och synkas privat till Supabase Storage (enligt `taekwondo-match-presentation-sync`).
+
 ---
 
 # Ton & Stil
