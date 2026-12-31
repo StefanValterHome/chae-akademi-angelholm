@@ -192,6 +192,9 @@ def cmd_run(args: argparse.Namespace) -> None:
     if args.image:
         up = json.loads(upload_multipart("/upload/image", "image", Path(args.image)).decode("utf-8"))
         wf[args.image_node]["inputs"]["image"] = up["name"]
+    if getattr(args, "end_image", None):
+        up_end = json.loads(upload_multipart("/upload/image", "image", Path(args.end_image)).decode("utf-8"))
+        wf[args.end_image_node]["inputs"]["image"] = up_end["name"]
     if args.prompt:
         wf[args.pos_node]["inputs"]["text"] = args.prompt
     if args.neg_prompt:
@@ -240,13 +243,15 @@ def main() -> None:
     p_q.add_argument("--start", action="store_true", help="Kalla även /process_tasks direkt")
     p_q.set_defaults(func=cmd_queue)
 
-    p_run = sub.add_parser("run", help="Köa ett ComfyUI Wan2.2 I2V-jobb och ladda ner 720p MP4")
+    p_run = sub.add_parser("run", help="Köa ett ComfyUI Wan2.2 I2V/FLF2V-jobb och ladda ner MP4")
     p_run.add_argument("--workflow", required=True, help="Sökväg till workflow_api.json")
-    p_run.add_argument("--image", help="Startbild (frame 1) för I2V")
+    p_run.add_argument("--image", help="Startbild (frame 1) för I2V/FLF2V")
+    p_run.add_argument("--end-image", help="Valfri slutbild (last frame) för FLF2V")
     p_run.add_argument("--prompt", help="Positiv rörelseprompt")
     p_run.add_argument("--neg-prompt", help="Negativ prompt")
     p_run.add_argument("--out", required=True, help="Målfil (.mp4)")
     p_run.add_argument("--image-node", default="52")
+    p_run.add_argument("--end-image-node", default="53")
     p_run.add_argument("--pos-node", default="6")
     p_run.add_argument("--neg-node", default="7")
     p_run.add_argument("--save-node", default="58")
