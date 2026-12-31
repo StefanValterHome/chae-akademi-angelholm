@@ -88,7 +88,8 @@ def post_json(path: str, payload: dict, timeout: int = 60) -> dict:
         method="POST",
     )
     with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+        raw = resp.read().decode("utf-8").strip()
+        return json.loads(raw) if raw else {}
 
 
 def upload_multipart(path: str, field_name: str, file_path: Path) -> bytes:
