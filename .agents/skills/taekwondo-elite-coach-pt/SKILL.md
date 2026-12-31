@@ -104,7 +104,11 @@ När användaren klistrar in eller refererar till ett ifyllt **tävlingskort/mob
 ## 8. Videoanimation via Wan2.2 i Google Colab
 Projektet kan generera korta I2V-animationer för `SEQ-X` och `SC-XX` via användarens Wan2.2-instans i Google Colab.
 * **Klient & guide:** `scripts/wan2_colab_client.py` och `references/wan2-colab-setup.md` i denna skill-mapp.
-* **Anslutning:** Läser alltid `WAN2_API_URL` (t.ex. `https://xxxx.trycloudflare.com`) och valfri `WAN2_API_TOKEN` från miljövariabler — **aldrig** hårdkodade hemligheter i GitHub.
+* **Standardworkflow:** `references/wan22_i2v_workflow_api.json` (`81 frames` / **`5,1 s @ 16 fps`**, `832×480`, `20 steps`, `Wan2.2 I2V 14B FP8`).
+* **Obligatorisk WT Kyorugi-regelkontroll i ALLA bild- och videoprompter:**
+  * **Slag mot huvudet är ALLTID ogiltigt (`Gam-jeom`).** Varje positiv prompt som innehåller slag (`jumok`) **måste** uttryckligen ange att slaget går **strikt horisontellt och rakt mot mitten av motståndarens elektroniska bröstskydd/väst (`hogu` / center of torso, well below the collarbone)** — aldrig uppåt, aldrig mot hals, haka, ansikte eller huvud.
+  * **Negativ prompt ska alltid innehålla:** `punch to head, punch to face, illegal head punch, strike above collarbone, boxing, uppercut, hook`.
+* **Anslutning:** Läser alltid `WAN2_API_URL` och valfri `WAN2_API_TOKEN` från miljövariabler eller `~/.wan2_colab.env` — **aldrig** hårdkodade hemligheter i GitHub.
 * **Publicering:** Färdiga 720p `faststart` `.mp4`-klipp laddas **endast** upp till elevens `Utvärdering_Media/` i Google Drive och synkas privat till Supabase Storage (enligt `taekwondo-match-presentation-sync`).
 
 ---

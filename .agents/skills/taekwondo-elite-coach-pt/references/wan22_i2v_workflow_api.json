@@ -50,7 +50,7 @@
   "7": {
     "class_type": "CLIPTextEncode",
     "inputs": {
-      "text": "blurry, warped limbs, extra legs, extra arms, mutated feet, floating feet, camera shake, dramatic zoom, text overlays, watermark, morphing colors",
+      "text": "blurry, warped limbs, extra legs, extra arms, mutated feet, floating feet, camera shake, dramatic zoom, text overlays, watermark, morphing colors, punch to head, punch to face, illegal head punch, strike above collarbone, boxing, uppercut, hook",
       "clip": ["38", 0]
     }
   },
