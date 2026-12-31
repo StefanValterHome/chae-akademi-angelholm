@@ -2,6 +2,8 @@
 
 Använd denna setup för att ge hela projektet (`chae-akademi-angelholm` / `taekwondo-elite-coach-pt`) säker åtkomst till din Wan2.2-modell som körs i Google Colab — **utan** att lagra hemligheter eller elevvideor i det publika GitHub-repot.
 
+> **Rekommenderad notebook (Dual-Track):** [wan2_comfyui_colab.ipynb](wan2_comfyui_colab.ipynb) — kör **ComfyUI** som enda GPU-motor (`127.0.0.1:8188`) med både **Spår A** (ngrok HTTP API för `wan2_colab_client.py`) och **Spår B** (Google Drive-kö `Wan2_Queue/inbox/` → `done/`). Använder endast Colab Secrets (`NGROK_AUTHTOKEN`, valfri `NGROK_STATIC_URL`).
+
 ## 1. Exponera Colab via Cloudflare Tunnel (klistra in som ny cell i Colab)
 
 Om Wan2.2 körs via **ComfyUI** på port `8188` i Colab:
