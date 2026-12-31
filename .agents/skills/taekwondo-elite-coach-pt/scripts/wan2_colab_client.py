@@ -222,10 +222,101 @@ def cmd_run(args: argparse.Namespace) -> None:
             out_path = Path(args.out)
             out_path.parent.mkdir(parents=True, exist_ok=True)
             transcode_web_mp4(raw, out_path)
+            raw.unlink(missing_ok=True)
+            try:
+                post_json("/history", {"delete": [pid]})
+            except Exception:
+                pass
             print(f"Klar: {out_path} ({out_path.stat().st_size // 1024} KB)")
             return
         time.sleep(3)
     sys.exit(f"Timeout efter {args.timeout} s för prompt_id={pid}")
+
+
+def _gdrive_json(cmd: list[str]) -> list | dict:
+    out = subprocess.check_output(["gdrive", *cmd, "--json"], text=True)
+    return json.loads(out)
+
+
+def cmd_cleanup(args: argparse.Namespace) -> None:
+    dry = args.dry_run
+
+    # 1. ComfyUI history & cache cleanup (if online)
+    if not args.skip_comfy:
+        try:
+            url = _base_url()
+            if _backend() == "comfyui":
+                if dry:
+                    print(f"[DRY-RUN] Would clear ComfyUI history & free memory on {url}")
+                else:
+                    post_json("/history", {"clear": True}, timeout=15)
+                    post_json("/free", {"unload_models": False, "free_memory": True}, timeout=15)
+                    print(f"ComfyUI rensad (history + cache): {url}")
+        except Exception as e:
+            print(f"ComfyUI offline/skippad ({e})")
+
+    # 2. Local temp files cleanup
+    removed_local = 0
+    for pattern in ("wan2_raw_*", "comfy_out_*"):
+        for fp in Path("/tmp").glob(pattern):
+            if dry:
+                print(f"[DRY-RUN] Would delete local {fp}")
+            else:
+                fp.unlink(missing_ok=True)
+            removed_local += 1
+    if removed_local:
+        print(f"Lokala tempfiler {'hittade' if dry else 'borttagna'}: {removed_local}")
+
+    # 3. Google Drive Wan2_Queue cleanup (safe trash, keeps folders & workflow JSONs)
+    if args.drive_queue:
+        if not shutil.which("gdrive"):
+            sys.exit("gdrive CLI saknas i PATH.")
+        root_id = args.queue_folder_id
+        if not root_id:
+            found = _gdrive_json(["readonly", "search", "--name-exact", "Wan2_Queue", "--type", "folder"])
+            items = found if isinstance(found, list) else found.get("files", [])
+            if not items:
+                print("Ingen mapp 'Wan2_Queue' hittades i Drive.")
+                return
+            root_id = items[0]["id"]
+
+        subs = _gdrive_json(["readonly", "ls", root_id])
+        sub_list = subs if isinstance(subs, list) else subs.get("files", [])
+        sub_map = {f["name"]: f["id"] for f in sub_list if f.get("mimeType") == "application/vnd.google-apps.folder"}
+
+        # Check active jobs before touching inbox images
+        active_jsons = 0
+        for check_sub in ("inbox", "processing"):
+            if check_sub in sub_map:
+                fs = _gdrive_json(["readonly", "ls", sub_map[check_sub]])
+                flist = fs if isinstance(fs, list) else fs.get("files", [])
+                active_jsons += sum(1 for f in flist if f["name"].endswith(".json"))
+
+        targets = ["done"]
+        if not args.keep_failed:
+            targets.append("failed")
+        if active_jsons == 0 and "inbox" in sub_map:
+            targets.append("inbox")
+        elif active_jsons > 0:
+            print(f"Hoppar över inbox/ ({active_jsons} pågående/väntande jobb hittades).")
+
+        trashed = 0
+        for sub_name in targets:
+            sid = sub_map.get(sub_name)
+            if not sid:
+                continue
+            fs = _gdrive_json(["readonly", "ls", sid])
+            flist = fs if isinstance(fs, list) else fs.get("files", [])
+            for f in flist:
+                if f.get("mimeType") == "application/vnd.google-apps.folder":
+                    continue
+                if dry:
+                    print(f"[DRY-RUN] Would trash Wan2_Queue/{sub_name}/{f['name']} ({f['id']})")
+                else:
+                    subprocess.check_call(["gdrive", "mutate", "trash", f["id"]], stdout=subprocess.DEVNULL)
+                    print(f"Städade (Drive Papperskorg): Wan2_Queue/{sub_name}/{f['name']}")
+                trashed += 1
+        print(f"Wan2_Queue klar: {trashed} fil(er) {'skulle städas' if dry else 'flyttade till papperskorgen'}.")
 
 
 def main() -> None:
@@ -257,6 +348,14 @@ def main() -> None:
     p_run.add_argument("--save-node", default="58")
     p_run.add_argument("--timeout", type=int, default=900)
     p_run.set_defaults(func=cmd_run)
+
+    p_clean = sub.add_parser("cleanup", help="Städa bort temporära filer i ComfyUI, lokalt och Wan2_Queue i Drive")
+    p_clean.add_argument("--drive-queue", action="store_true", help="Flytta klara/överblivna filer i Wan2_Queue till Drive Papperskorg")
+    p_clean.add_argument("--queue-folder-id", help="Valfritt Drive folder-ID för Wan2_Queue")
+    p_clean.add_argument("--keep-failed", action="store_true", help="Låt filer i Wan2_Queue/failed ligga kvar")
+    p_clean.add_argument("--skip-comfy", action="store_true", help="Hoppa över rensning av ComfyUI history/cache")
+    p_clean.add_argument("--dry-run", action="store_true", help="Visa bara vad som skulle städas utan att radera")
+    p_clean.set_defaults(func=cmd_cleanup)
 
     args = ap.parse_args()
     args.func(args)

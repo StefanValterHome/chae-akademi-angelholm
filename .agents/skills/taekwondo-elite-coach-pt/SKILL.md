@@ -112,11 +112,12 @@ När användaren klistrar in eller refererar till ett ifyllt **tävlingskort/mob
 
 ## 8. Videoanimation via Wan2.2 i Google Colab
 Projektet kan generera korta I2V- och Start+Slutbild-animationer (FLF2V) för `SEQ-X` och `SC-XX` via användarens Wan2.2-instans i Google Colab (`ComfyUI`).
-* **Klient & guider:** `scripts/wan2_colab_client.py`, `references/wan2_comfyui_colab.ipynb` samt portabel guide `references/wan22-comfyui-portable-setup.md`.
+* **Klient & notebook:** `scripts/wan2_colab_client.py` och `references/wan2_comfyui_colab.ipynb`.
 * **Workflows (alla 81 frames / `5,1 s @ 16 fps`, `832×480`):**
   * **Snabb 4-stegs Lightning I2V (~3–4 min på L4):** `references/wan22_i2v_lightning_workflow_api.json` (`LightX2V 4-step LoRA`, `steps=4`, `cfg=1.0`).
   * **Startbild + Slutbild (FLF2V + 4-stegs Lightning):** `references/wan22_flf2v_lightning_workflow_api.json` (`WanFirstLastFrameToVideo`, `--image` nod `52` + `--end-image` nod `53`).
   * **Standard 20-stegs högsta detalj (~14–16 min på L4):** `references/wan22_i2v_workflow_api.json`.
+* **Snabbstädning efter arkivering:** Kör `python3 scripts/wan2_colab_client.py cleanup --drive-queue` efter att färdiga `.mp4`-klipp lagts i `Utvärdering_Media/` så att temporära filer i ComfyUI, `/tmp` och `Wan2_Queue` rensas automatiskt.
 * **Obligatorisk WT Kyorugi-regelkontroll i ALLA bild- och videoprompter:**
   * **Slag mot huvudet är ALLTID ogiltigt (`Gam-jeom`).** Varje positiv prompt som innehåller slag (`jumok`) **måste** uttryckligen ange att slaget går **strikt horisontellt och rakt mot mitten av motståndarens elektroniska bröstskydd/väst (`hogu` / center of torso, well below the collarbone)** — aldrig uppåt, aldrig mot hals, haka, ansikte eller huvud.
   * **Negativ prompt ska alltid innehålla:** `punch to head, punch to face, illegal head punch, strike above collarbone, boxing, uppercut, hook`.
