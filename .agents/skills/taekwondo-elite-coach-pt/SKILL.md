@@ -72,6 +72,13 @@ När användaren ber om en visuell storyboard, bildsekvens eller bildgenererings
 > - **Panel 1–4 Progression:** *[Kort sammanfattning på engelska från tabellen ovan – max 1 mening per ruta för att undvika kladd].*
 > - **Annotations:** *Minimal text labels, bold directional arrows for center of gravity, foot pivot angle, and kick trajectory. Clean, uncluttered, broadcast-analysis aesthetic.*
 
+> **KRITISK KVALITETSKONTROLL VID STORYBOARD-BILDER (Höger/Vänster & Fot/Hand-precision):**
+> När storyboard- eller steg-för-steg-bilder skapas ska **mycket stor vikt** läggas på att varje bildruta är **100 % anatomiskt och taktiskt korrekt i höger/vänster**:
+> * **Rätt hand & rätt arm:** Kontrollera att slag (*jumok*) och blockeringar ritas med exakt rätt arm (främre vs. bakre, vänster vs. höger) och att slag alltid går strikt horisontellt mot mitten av västen (aldrig mot huvudet).
+> * **Rätt fot & rätt sparkben:** Kontrollera att främre ben vs. bakre ben är korrekt i varje ruta (t.ex. att en bakre högerspark tydligt kommer bakifrån med full höftrotation på vänster stödben — inte främre benet).
+> * **Korrekt placering & djupordning:** Kontrollera att utövarnas fötter och ben står på rätt sida om varandra (t.ex. vem som har frambenet i förgrunden/insidan) och att västframsida (solid färg) vs. ryggsnörning (vit snörning) stämmer konsekvent mellan samtliga rutor.
+> * **Visuell granskning:** Granska alltid varje genererad bild visuellt mot dessa punkter innan den godkänns eller bäddas in — korrigera enskilda felaktiga rutor separat vid behov.
+
 #### 3. Snabbguide för riktiga Screenshots (Om du använder egna klipp)
 1. **Exportera 4 stillbilder** från matchen vid `[tidsstämpel 1–4]`.
 2. **Rita bara 2 element per bild:** En **cirkel** runt rotorsaken (oftast bakfot eller höft) och en **pil** för önskad rörelseriktning.
