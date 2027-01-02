@@ -268,7 +268,7 @@ function renderMatDiagramCard(topicKey) {
           <span class="source-badge source-wt">World Taekwondo · Poomsae</span>
           <h2 style="margin-top:6px;">Tävlingsmattan – Zoner &amp; Positioner (Poomsae)</h2>
         </div>
-        <span style="font-size:0.84rem; color:var(--text-muted); font-weight:600;">10 × 10 m tävlingsyta · 12 × 12 m totalt</span>
+        <span style="font-size:0.84rem; color:var(--text-muted); font-weight:600;">10 × 10 m (12 × 12 m Freestyle Mixed Team) · 12 × 12 m totalt</span>
       </div>
 
       <div class="mat-diagram-grid">
@@ -316,10 +316,10 @@ function renderMatDiagramCard(topicKey) {
             <circle cx="280" cy="276" r="14" fill="#0f172a" stroke="#fde047" stroke-width="2.5" />
             <text x="280" y="280" text-anchor="middle" fill="#fde047" font-size="11" font-weight="800" font-family="Inter, sans-serif">★</text>
             <text x="280" y="308" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700" font-family="Inter, sans-serif">
-              Start- &amp; slutpunkt (Joonbi)
+              Startpunkt (Joonbi)
             </text>
             <text x="280" y="324" text-anchor="middle" fill="#dbeafe" font-size="10" font-family="Inter, sans-serif">
-              (±1 fotlängd vid avslutning)
+              (Inget avdrag för slutposition, WT)
             </text>
 
             <text x="280" y="440" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700" font-family="Inter, sans-serif">
@@ -357,7 +357,7 @@ function renderMatDiagramCard(topicKey) {
               <span class="mat-swatch" style="background:#1d4ed8;"></span>
               <div>
                 <strong>Tävlingsyta (Contest Area – 10 × 10 m):</strong>
-                Kvadratisk matta där hela mönstret (och Freestyle-programmet) ska genomföras.
+                Kvadratisk matta där hela mönstret (och individuellt/par Freestyle-program) ska genomföras. För Freestyle Mixed Team är tävlingsytan <strong>12 × 12 m</strong>.
               </div>
             </li>
             <li>
@@ -377,8 +377,8 @@ function renderMatDiagramCard(topicKey) {
             <li>
               <span class="mat-swatch" style="background:#fde047;"></span>
               <div>
-                <strong>Start- &amp; slutpunkt (Joonbi):</strong>
-                Tävlande startar vänd mot domarbordet och ska avsluta på samma punkt (±1 fotlängd) för full precision.
+                <strong>Startpunkt (Joonbi):</strong>
+                Tävlande startar vänd mot domarbordet. Enligt nuvarande WT-regler ges inget poängavdrag om slutpositionen avviker från startpunkten.
               </div>
             </li>
             <li>
@@ -847,14 +847,14 @@ function buildGlobalSearchIndex() {
   // 3b. Poomsae – Tävlingsmattan
   index.push({
     title: 'Tävlingsmattan – Zoner & Positioner (Poomsae)',
-    subtitle: '10 × 10 m kvadratisk tävlingsyta med 1–2 m säkerhetszon (12 × 12 m totalt), start-/slutpunkt (Joonbi) och 5 eller 7 domare.',
-    extra: 'Utanför gränslinjen (Boundary Line) ger stort avdrag (−0,3). Avslutning inom ±1 fotlängd från startpunkten.',
+    subtitle: '10 × 10 m kvadratisk tävlingsyta (12 × 12 m för Freestyle Mixed Team) med 1–2 m säkerhetszon (12 × 12 m totalt), startpunkt (Joonbi) och 5 eller 7 domare.',
+    extra: 'Utanför gränslinjen (Boundary Line) ger −0,3 och omstart ger −0,6. Inget avdrag för avvikande slutposition enligt nuvarande WT-regler.',
     sourceType: 'poomsae',
     sourceLabel: 'World Taekwondo · Poomsae',
     category: 'Tävlingsmatta',
     href: '#/regler?tab=poomsae&section=matta-poomsae',
     externalUrl: WT_OFFICIAL_URL,
-    searchText: 'tävlingsmattan matta poomsae mönster 10x10 12x12 säkerhetszon gränslinje boundary line joonbi startpunkt domarbord avdrag 0,3'.toLowerCase()
+    searchText: 'tävlingsmattan matta poomsae mönster freestyle mixed team 10x10 12x12 säkerhetszon gränslinje boundary line joonbi startpunkt slutposition omstart 0,6 domarbord avdrag 0,3'.toLowerCase()
   });
 
   // 4. Kukkiwon Teknikreferenser

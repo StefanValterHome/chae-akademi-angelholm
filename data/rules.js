@@ -1,9 +1,10 @@
 /**
  * Tävlingsregler (World Taekwondo – Kyorugi & Poomsae),
- * Kukkiwon teknikreferenser & utökad extern frågebank (65+ frågor)
+ * Kukkiwon teknikreferenser & utökad extern frågebank (80+ frågor)
  *
  * Källor:
- * - World Taekwondo Competition Rules & Interpretations (worldtaekwondo.org)
+ * - World Taekwondo Kyorugi Competition Rules & Interpretation (gäller fr.o.m. 1 nov 2026)
+ * - World Taekwondo Poomsae Competition Rules (30 sep 2024) + Recognized & Freestyle Poomsae Handbooks v1.0 (juli 2026)
  * - Kukkiwon Composition of Taekwondo (kukkiwon.or.kr)
  */
 
@@ -24,7 +25,7 @@ export const KYORUGI_RULES = [
       '3 poäng – Giltig spark mot huvudet.',
       '4 poäng – Giltig roterande (snurrande) spark mot bålskyddet (t.ex. Dwi chagi).',
       '6 poäng – Giltig roterande (snurrande) spark mot huvudet (2026: dubbel grundpoäng, höjt från 5 poäng).',
-      '+1 poäng – Tilldelas motståndaren för varje Gam-jeom (varning). (+2 poäng vid passivitets-Gam-jeom under rondens sista 10 sekunder enligt 2026 års regeländring.)'
+      '+1 poäng – Tilldelas motståndaren för varje Gam-jeom (varning). Under rondens sista 10 sekunder (från exakt 10,00 s) ger Gam-jeom för linjeövertramp, fall eller flykt/undvikande av kamp +2 poäng – enligt WT nov 2026 (Art. 12.3.5.1) även under aktiv attack, inte bara vid passivitet.'
     ]
   },
   {
@@ -35,10 +36,10 @@ export const KYORUGI_RULES = [
     summary: 'Varje rond avgörs separat och poängen nollställs inför nästa rond. Först till två vunna ronder vinner matchen.',
     points: [
       'Normal rondtid: 2 minuter med 1 minuts vila (kan vara kortare för barn, kadetter och juniorer).',
-      'Poängskillnad (Point Gap – 2026): En rond avslutas direkt om en tävlande leder med 15 poäng (höjt från tidigare 12 poäng).',
+      'Poängskillnad (Point Gap – 2026): En rond avslutas direkt om en tävlande leder med 15 poäng (höjt från tidigare 12 poäng). (Tillämpas normalt inte i seniorernas semifinaler och finaler enligt WT Art. 16 / tävlingsinbjudan.)',
       '5 Gam-jeom i samma rond innebär omedelbar rondförlust.',
-      'Lika poäng i en rond avgörs genom Superiority: 1) flest poäng från roterande tekniker, 2) flest poäng från högre värderade tekniker (huvud → bål → slag), 3) flest poäng från Gam-jeom, 4) flest registrerade träffar på PSS, 5) domarbeslut (Woo-se-girok).',
-      'Tillägg – Nya regler som kan användas vid oavgjord rond (WT nov 2026): 1) flest poäng från roterande/snurrande sparkar, 2) den tävlande som gjorde första poängen via PSS (exklusive poäng från Gam-jeom), 3) flest registrerade träffar (non-scoring hits) på PSS (om inga PSS-poäng gjorts), 4) den som registrerade första träffen på PSS, 5) domarbeslut (Superiority / Woo-se-girok).'
+      'Lika poäng i en rond (WT nov 2026 – gällande ordning): 1) flest poäng från roterande/snurrande sparkar, 2) den tävlande som gjorde första poängen via PSS (exklusive Gam-jeom), 3) om inga PSS-poäng gjorts: flest registrerade icke-poänggivande träffar (hits) på PSS, 4) först registrerad träff på PSS, 5) domarbeslut (Superiority / Woo-se-girok).',
+      'Notering (äldre ordning före nov 2026): Tidigare räknades högst värderade tekniker (huvud → bål → slag) och därefter Gam-jeom före PSS-träffar, men detta ersattes av WT den 1 november 2026.'
     ]
   },
   {
@@ -50,10 +51,12 @@ export const KYORUGI_RULES = [
     points: [
       'Kliva utanför tävlingsmattans gränslinje (2026: skärpt bedömning – Gam-jeom ges när någon del av foten korsar linjen).',
       'Falla omkull på mattan.',
-      'Undvika kamp, vända ryggen till eller fördröja matchen (ger +2 poäng till motståndaren under sista 10 sekunderna av ronden).',
+      'Undvika kamp, vända ryggen till eller fördröja matchen. Under rondens sista 10 sekunder ger linjeövertramp, fall samt flykt/undvikande +2 poäng till motståndaren (fr.o.m. 1 nov 2026 även under aktiv attack; mellan 11 och 9 s begär huvuddomaren IVR för tidskontroll).',
       'Greppa, hålla fast eller knuffa motståndaren på otillåtet sätt.',
       'Lyfta benet för att blockera/stänga av motståndarens spark, eller sparka under bältet.',
-      'Slå mot motståndarens huvud med handen, attackera efter domarens "Kal-ryeo" (bryt) eller attackera en liggande motståndare.'
+      'Slå mot motståndarens huvud med handen, attackera efter domarens "Kal-ryeo" (bryt) eller attackera en liggande motståndare.',
+      'Otillåtna sparkar i clinch ("Animal kicks" – WT Art. 14.4.1.11): Att i clinch attackera motståndarens bålskydd (Hogu) med fotens sida eller fotsula – t.ex. monkey kick, fish kick, scorpion kick samt reverse monkey kick mot hogu (förtydligat av WT fr.o.m. Paris GP okt 2026) – ger Gam-jeom (handsignal: Grabbing) och eventuella poäng ogiltigförklaras.',
+      'Spark mot bakhuvudet i clinch (WT Art. 14.4.1.12): Att i clinch sparka mot motståndarens bakhuvud (t.ex. monkey/scorpion kick i clinch) ger Gam-jeom (Grabbing) och poäng ogiltigförklaras. (Crescent kick / scorpion hook kick på distans utan clinch och grepp är fortsatt tillåtna.)'
     ]
   },
   {
@@ -63,12 +66,12 @@ export const KYORUGI_RULES = [
     sourceUrl: WT_OFFICIAL_URL,
     summary: 'Centraldomaren styr matchen med standardiserade koreanska kommandon.',
     points: [
-      'Charyeot (Givakt) & Kyeong-nye (Buga) – Hälsning före match och (återinfört 2026) innan segraren utropas.',
+      'Charyeot (Givakt) & Kyeong-nye (Buga) – Hälsning före match och obligatoriskt (WT nov 2026, Art. 10.4.4.7) omedelbart före muntligt utrop av segraren.',
       'Joon-bi (Redo) & Shi-jak (Börja) – Startar ronden. Ingen attack får ske före Shi-jak.',
       'Kal-ryeo (Bryt) – Avbryter kampen direkt. Attack efter Kal-ryeo ger Gam-jeom.',
       'Kye-sok (Fortsätt) – Återupptar matchen.',
       'Shi-gan (Tid) – Stoppar matchklockan vid t.ex. skada eller utrustningsjustering.',
-      'Geu-man (Stanna/Slut) – Avslutar ronden. Chung Seung (Blå vinner) / Hong Seung (Röd vinner).'
+      'Geu-man (Stanna/Slut) – Avslutar ronden. Muntligt segerutrop är obligatoriskt: Chung Seung (Blå vinner) / Hong Seung (Röd vinner).'
     ]
   },
   {
@@ -82,7 +85,8 @@ export const KYORUGI_RULES = [
       'Tandställning (räls): Tävlande med tandställning måste använda ett specialanpassat, vitt eller genomskinligt tandskydd för tandställning som skyddar både över- och underkäken (om tandställning finns i båda) enligt tandläkares rekommendation. Ett skriftligt intyg från tandläkare som bekräftar att tandskyddet är säkert att tävla med måste kunna visas upp vid utrustningskontrollen – annars tillåts inte start.',
       'PSS registrerar träffar mot bål och huvud när krafttröskeln uppnås; hörndomare/teknisk domare validerar slag och snurrbonus.',
       'Instant Video Replay (IVR – 2026): Coachen kan INTE längre begära IVR för t.ex. en oregistrerad huvudspark. Endast huvuddomaren kan begära IVR för en hård huvudspark som inte registrerades (efter räkning). Coachens vanliga kvotkort gäller i stället bl.a. tekniska poäng (snurrbonus), slagidentifiering och utvalda Gam-jeom-fall.',
-      'Grönt kort (Technical Card – gäller inte på alla tävlingar): Infört för att begära granskning av tekniska fel såsom tidsfel, spökpoäng (phantom points), fel på poängtavlan eller PSS-test när som helst. På tävlingar med WT:s senaste 2026-protokoll använder huvuddomaren sitt eget gröna kort vid begäran; avslås begäran utdelas Gam-jeom för misconduct.'
+      'Grönt kort (Technical Card – WT Art. 21.4, nov 2026): Används för att begära granskning av tekniska fel (tidsfel, spökpoäng/phantom points, fel på poängtavlan, PSS-test) samt domarens procedur- och administrationsfel – särskilt om domaren glömmer att ogiltigförklara poäng som gjorts i samband med en Gam-jeom. Kortet återlämnas till coachen efter granskning oavsett utfall; vid avslag utdelas Gam-jeom för misconduct.',
+      'Antidoping (WADA 2027): Från 1 januari 2027 gäller WADA:s uppdaterade antidopingkod och 2027 års Prohibited List på alla WT- och STU-sanktionerade tävlingar.'
     ]
   }
 ];
@@ -180,7 +184,10 @@ export const POOMSAE_RULES = [
       'Mindre fel (-0,1 poäng): Liten avvikelse i en annars korrekt teknik – t.ex. ställning något för kort/lång, handposition aningen fel, spark i lite låg höjd eller lätt ostadig balans.',
       'Grövre fel (-0,3 poäng): Tydligt felaktig teknik eller ställning, överhoppad eller tillagd rörelse, paus som bryter flödet, eller blick i fel riktning.',
       'Tidsgräns: Recognized Poomsae ska genomföras inom 90 sekunder. Överskriden tid ger -0,3 i avdrag.',
-      'Om en tävlande tappar bort sig helt och inte återupptar inom tidsgränsen kan poängen kraftigt reduceras eller mönstret avbrytas.'
+      'Om en tävlande tappar bort sig helt och inte återupptar inom tidsgränsen kan poängen kraftigt reduceras eller mönstret avbrytas.',
+      'Omstart & gränslinje: Omstart (Restart) av mönstret ger −0,6 poäng i avdrag; övertramp av tävlingsmattans gränslinje ger −0,3 poäng.',
+      'Slutposition (Ending Position): Enligt nuvarande WT-regler ges inget poängavdrag om slutpositionen avviker från startpunkten.',
+      'Handboksförtydliganden (WT Recognized Poomsae Handbook v1.0, juli 2026): Långsamma rörelser rekommenderas ta 5–8 sekunder; att stödja höften/bäckenet med öppen hand vid hög spark ger −0,3 i avdrag.'
     ]
   },
   {
@@ -205,19 +212,34 @@ export const POOMSAE_RULES = [
       '20 eller fler deltagare: Kval (Preliminary) → topp 50 % går till semifinal.',
       '9–19 deltagare: Start i semifinal → topp 8 går till final.',
       '8 eller färre deltagare: Direkt final.',
-      'Lika poäng (Tie-break): 1) Den med högst Presentation-poäng vinner, 2) därefter totalpoäng inklusive strukna domare, 3) vid fortsatt lika körs ett nytt utslags-poomsae.'
+      'Lika poäng (Tie-break – Recognized Poomsae): 1) Den med högst Presentation-poäng vinner, 2) därefter totalpoäng inklusive strukna domare, 3) vid fortsatt lika körs ett nytt utslags-poomsae. (Obs: I Freestyle Poomsae avgör högst Technical Skills först.)'
     ]
   },
   {
     id: 'poomsae-freestyle',
-    title: 'Freestyle Poomsae',
+    title: 'Freestyle Poomsae – Poängsystem & 5 obligatoriska moment',
     source: 'Tävlingsregler · Poomsae (WT)',
     sourceUrl: WT_OFFICIAL_URL,
-    summary: 'Egen koreografi till musik (90–100 sekunder) med obligatoriska akrobatiska sparkar och Taekwondo-grunder.',
+    summary: 'Egen koreografi till instrumental musik (90–100 s) enligt WT Poomsae Competition Rules (Art. 9, 30 sep 2024), WT Freestyle Poomsae Handbook v1.0 (juli 2026) och Judge’s Score Sheet (2/2026 V4).',
     points: [
-      'Teknisk del (6,0 p): Hoppande sidospark, flera sparkar i samma hopp, 360°+ snurrande spark, sparkkombinationer och akrobatisk spark + tydliga grundställningar.',
-      'Presentation (4,0 p): Kreativitet, harmoni med musiken, uttryck och koreografi.',
-      '2026-krav: Obligatoriska grundställningar måste hållas tydligt (minst 1 sekund) – utebliven ställning ger -0,3 avdrag. I par/lag krävs hög synkronisering.'
+      'Klasser & yta: Individuell, Par och Mixed Team i Under 17 (12–17 år) samt Over 17 (18+ år). Tävlingsyta 10 × 10 m (12 × 12 m för Mixed Team). Tid: 90–100 sekunder (−0,3 vid under 90 s eller över 100 s).',
+      'Poängfördelning (10,0 p): Teknisk del (Technical Skills) 6,0 p = 5 obligatoriska sparkmoment (1,0 p vardera: 0,0–0,7 grund + 0,1–0,3 svårighet) + Basic Movements & Practicability (1,0 p). Presentation 4,0 p = Creativity (1,0), Harmony (1,0), Expression of Energy (1,0) samt Music & Choreography (1,0).',
+      'Strikt ordningsföljd: De 5 obligatoriska sparkmomenten MÅSTE utföras i exakt ordning (1→5) – utförs ett moment i fel ordning kan det ge 0 p tekniskt och endast bedömas i presentation.',
+      '1) Jumping Side Kick (hoppande sidospark, ≥80 % knästräckning över bälteshöjd; alla samtidigt i par/lag) · 2) Multiple Kicks in a Jump (minst 3 giltiga sparkar i samma hopp, ≥80 % sträckning) · 3) Gradient of Spins in a Spin Kick (hoppande snurrspark: <360° ger 0 p, svårighetstillägg för 360° / 540° / 720°+; stödfoten får inte landa före avslutad spark).',
+      '4) Kyorugi-Style Consecutive Kicks (7–10 sammanhängande kampsparkar föregångna av 3–5 tydliga studs/bounces på stället – utebliven studs ger 0 p; max 90° riktningsändring) · 5) Acrobatic Kicking Technique (måste innehålla tydlig Taekwondo-spark i luften; max 3 akrobatiska sekvenser per program – en 4:e eller akrobatik utan spark ger −0,3).'
+    ]
+  },
+  {
+    id: 'poomsae-freestyle-rules',
+    title: 'Freestyle Poomsae – Ställningar, Mixed Team (Kross), Musik & Avdrag',
+    source: 'Tävlingsregler · Poomsae (WT)',
+    sourceUrl: WT_OFFICIAL_URL,
+    summary: 'Detaljkrav från WT Freestyle Poomsae Handbook v1.0 (juli 2026) för obligatoriska grundställningar, kross i Mixed Team, musik, utrustning och Tie-break.',
+    points: [
+      '3 obligatoriska grundställningar: Hakdari-seogi (tranställning), Beom-seogi (tigerställning) och Dwit-kubi / Dwi-kobi (bakåtställning). Varje ställning måste hållas tydligt minst 1 sekund (−0,3 per saknad ställning). I Par och Mixed Team måste alla utföra ställningarna samtidigt (annars −0,3 per tillfälle).',
+      'Mixed Team & krossteknik (Board Breaking): Lag består av 5 tävlande (+1 reserv) med blandat kön (2+3 / 3+2). Kross av furubrädor (300 × 220 × 9 mm, 5–9 brädor medtas av laget) är obligatoriskt i tre moment: 1 bräda i Jumping Turning Kick, 3 brädor i Consecutive Kicks och 1 bräda i Acrobatic Kicking Technique (−0,1 per missad kross). Brädorna placeras inne på mattan (−0,3 vid linjeövertramp).',
+      'Musik & utrustning: Endast instrumental musik (ingen sång/tal, inga vapenljud och inget politiskt, socialt eller religiöst innehåll – brott kan medföra diskvalificering; naturljud tillåts). Vanliga glasögon är förbjudna i Freestyle (kontaktlinser eller sportglasögon är tillåtna).',
+      'Avdrag & Tie-break i Freestyle: Fall −0,3, linjeövertramp −0,3, omstart −0,6. Vid exakt lika slutpoäng avgör högst Technical Skills (6,0 p) först i Freestyle (till skillnad från Recognized Poomsae där Presentation avgör först).'
     ]
   }
 ];
@@ -406,11 +428,11 @@ export function describeTechnique(ko = '') {
 const KUKKIWON_ROOTS_MAP = new Map(KOREAN_ROOTS.map((r) => [r.key, r.sv]));
 
 /**
- * Extern frågebank (65 frågor) för Avancerat Quiz, Avancerade Prov och Dan-prov
- * Kategorier: 'kyorugi' (24), 'poomsae' (21), 'kukkiwon' (20)
+ * Extern frågebank (82 frågor) för Avancerat Quiz, Avancerade Prov och Dan-prov
+ * Kategorier: 'kyorugi' (37), 'poomsae' (25), 'kukkiwon' (20)
  */
 export const EXTERNAL_QUIZ_BANK = [
-  // ---------- KYORUGI (WT Tävlingsregler – 24 frågor) ----------
+  // ---------- KYORUGI (WT Tävlingsregler – 37 frågor) ----------
   {
     id: 'ext-k1',
     topic: 'kyorugi',
@@ -469,9 +491,9 @@ export const EXTERNAL_QUIZ_BANK = [
     topic: 'kyorugi',
     source: 'Tävlingsregler · Kyorugi (WT)',
     prompt: 'Vad används det gröna kortet (Technical Card) till på de WT-tävlingar där det tillämpas?',
-    answer: 'Tekniska ärenden som tidsfel, spökpoäng, fel på poängtavlan eller PSS-test',
+    answer: 'Tekniska fel (tid, spökpoäng, poängtavla, PSS) samt domarens procedurfel (t.ex. utebliven poängogiltigförklaring vid Gam-jeom)',
     options: [
-      'Tekniska ärenden som tidsfel, spökpoäng, fel på poängtavlan eller PSS-test',
+      'Tekniska fel (tid, spökpoäng, poängtavla, PSS) samt domarens procedurfel (t.ex. utebliven poängogiltigförklaring vid Gam-jeom)',
       'Att överklaga en huvudspark som inte gav poäng',
       'Att begära extra vilopaus mellan ronderna',
       'Att byta utrustning mitt under pågående rond'
@@ -515,7 +537,7 @@ export const EXTERNAL_QUIZ_BANK = [
     id: 'ext-k9',
     topic: 'kyorugi',
     source: 'Tävlingsregler · Kyorugi (WT)',
-    prompt: 'Hur många poäng får motståndaren vid ett passivitets-Gam-jeom under rondens sista 10 sekunder (WT 2026)?',
+    prompt: 'Hur många poäng får motståndaren vid Gam-jeom för linjeövertramp, fall eller flykt/undvikande under rondens sista 10 sekunder (WT nov 2026)?',
     answer: '2 poäng',
     options: ['1 poäng', '2 poäng', '3 poäng', 'Ronden avslutas direkt']
   },
@@ -716,7 +738,7 @@ export const EXTERNAL_QUIZ_BANK = [
     id: 'ext-k28',
     topic: 'kyorugi',
     source: 'Tävlingsregler · Kyorugi (WT)',
-    prompt: 'Enligt WT:s nya tilläggsregler (nov 2026) för oavgjord rond: vad avgör i andra hand om båda har lika många poäng från roterande/snurrande sparkar?',
+    prompt: 'Enligt WT:s gällande regler (fr.o.m. nov 2026) för oavgjord rond: vad avgör i andra hand om båda har lika många poäng från roterande/snurrande sparkar?',
     answer: 'Den tävlande som först gjorde poäng via PSS (exklusive poäng från Gam-jeom)',
     options: [
       'Den tävlande som först gjorde poäng via PSS (exklusive poäng från Gam-jeom)',
@@ -729,7 +751,7 @@ export const EXTERNAL_QUIZ_BANK = [
     id: 'ext-k29',
     topic: 'kyorugi',
     source: 'Tävlingsregler · Kyorugi (WT)',
-    prompt: 'Enligt WT:s nya tilläggsregler (nov 2026) för oavgjord rond: vad avgör om inga poäng registrerats via PSS?',
+    prompt: 'Enligt WT:s gällande regler (fr.o.m. nov 2026) för oavgjord rond: vad avgör om inga poäng registrerats via PSS?',
     answer: 'Flest registrerade icke-poänggivande träffar på PSS, och vid lika antal den som registrerade träff först',
     options: [
       'Flest registrerade icke-poänggivande träffar på PSS, och vid lika antal den som registrerade träff först',
@@ -816,8 +838,34 @@ export const EXTERNAL_QUIZ_BANK = [
       'Efter vilken bältesgrad (Gup/Dan) man har'
     ]
   },
+  {
+    id: 'ext-k36',
+    topic: 'kyorugi',
+    source: 'Tävlingsregler · Kyorugi (WT)',
+    prompt: 'Vad blir domslutet om en tävlande i clinch utför en s.k. animal kick (t.ex. monkey kick, fish kick eller reverse monkey kick) mot bålskyddet (WT Art. 14.4.1.11 / okt 2026)?',
+    answer: 'Gam-jeom (handsignal: Grabbing) och eventuella poäng ogiltigförklaras',
+    options: [
+      'Gam-jeom (handsignal: Grabbing) och eventuella poäng ogiltigförklaras',
+      '2 poäng om träffen når krafttröskeln på PSS',
+      '4 poäng eftersom det räknas som en roterande spark',
+      'Endast muntlig varning utan poängavdrag'
+    ]
+  },
+  {
+    id: 'ext-k37',
+    topic: 'kyorugi',
+    source: 'Tävlingsregler · Kyorugi (WT)',
+    prompt: 'Gäller 15-poängsregeln (Point Gap) i semifinaler och finaler i seniorklass enligt WT:s regelverk (nov 2026)?',
+    answer: 'Nej, 15-poängsregeln tillämpas normalt inte i seniorernas semifinaler och finaler',
+    options: [
+      'Nej, 15-poängsregeln tillämpas normalt inte i seniorernas semifinaler och finaler',
+      'Ja, alltid i alla matcher och alla klasser',
+      'Nej, i finaler sänks gränsen i stället till 10 poäng',
+      'Ja, men bara i rond 1'
+    ]
+  },
 
-  // ---------- POOMSAE (WT Tävlingsregler – 21 frågor) ----------
+  // ---------- POOMSAE (WT Tävlingsregler – 25 frågor) ----------
   {
     id: 'ext-p1',
     topic: 'poomsae',
@@ -901,7 +949,7 @@ export const EXTERNAL_QUIZ_BANK = [
     id: 'ext-p9',
     topic: 'poomsae',
     source: 'Tävlingsregler · Poomsae (WT)',
-    prompt: 'Vad avgör först (Tie-break) om två tävlande får exakt samma slutpoäng i Poomsae?',
+    prompt: 'Vad avgör först (Tie-break) om två tävlande får exakt samma slutpoäng i Recognized Poomsae?',
     answer: 'Den tävlande med högst Presentation-poäng vinner',
     options: [
       'Den tävlande med högst Presentation-poäng vinner',
@@ -1054,6 +1102,58 @@ export const EXTERNAL_QUIZ_BANK = [
       'Vristen (Baldeung) med sträckta tår',
       'Undersidan av hälen (Dwi chook)',
       'Skenbenet'
+    ]
+  },
+  {
+    id: 'ext-p22',
+    topic: 'poomsae',
+    source: 'Tävlingsregler · Poomsae (WT)',
+    prompt: 'Vilka 3 grundställningar är obligatoriska i WT Freestyle Poomsae (och måste hållas tydligt minst 1 sekund)?',
+    answer: 'Hakdari-seogi, Beom-seogi och Dwit-kubi (Dwi-kobi)',
+    options: [
+      'Hakdari-seogi, Beom-seogi och Dwit-kubi (Dwi-kobi)',
+      'Ap-seogi, Juchum-seogi och Kkoa-seogi',
+      'Ap-kubi, Naranhi-seogi och Moa-seogi',
+      'Hakdari-seogi, Ap-kubi och Juchum-seogi'
+    ]
+  },
+  {
+    id: 'ext-p23',
+    topic: 'poomsae',
+    source: 'Tävlingsregler · Poomsae (WT)',
+    prompt: 'Hur många akrobatiska sekvenser får som mest ingå i ett WT Freestyle Poomsae-program (utan poängavdrag)?',
+    answer: 'Max 3 stycken (varje extra sekvens ger −0,3 avdrag)',
+    options: [
+      'Max 3 stycken (varje extra sekvens ger −0,3 avdrag)',
+      'Max 1 styck',
+      'Max 5 stycken',
+      'Obegränsat antal så länge tiden hålls'
+    ]
+  },
+  {
+    id: 'ext-p24',
+    topic: 'poomsae',
+    source: 'Tävlingsregler · Poomsae (WT)',
+    prompt: 'Vad avgör först (Tie-break) om två tävlande får exakt samma slutpoäng i WT Freestyle Poomsae?',
+    answer: 'Högst poäng i Technical Skills (Teknisk del, 6,0 p)',
+    options: [
+      'Högst poäng i Technical Skills (Teknisk del, 6,0 p)',
+      'Högst poäng i Presentation (4,0 p)',
+      'Längst programtid närmast 100 sekunder',
+      'Lottdragning vid domarbordet'
+    ]
+  },
+  {
+    id: 'ext-p25',
+    topic: 'poomsae',
+    source: 'Tävlingsregler · Poomsae (WT)',
+    prompt: 'Vilken typ av musik är tillåten i WT Freestyle Poomsae?',
+    answer: 'Endast instrumental musik utan sång/tal och utan politiskt, socialt eller religiöst innehåll',
+    options: [
+      'Endast instrumental musik utan sång/tal och utan politiskt, socialt eller religiöst innehåll',
+      'Valfri musik inklusive sångtexter och vapenljud',
+      'Endast klassisk pianomusik utvald av domarna',
+      'Ingen musik är tillåten på internationella tävlingar'
     ]
   },
 
